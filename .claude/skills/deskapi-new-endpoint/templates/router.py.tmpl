@@ -1,0 +1,11 @@
+from fastapi import APIRouter, Query
+
+from app.auth import AnyRole, DbSession
+from app.schemas import __Model__Out
+
+router = APIRouter(prefix="/__resource__", tags=["__resource__"])
+
+
+@router.get("", response_model=list[__Model__Out])
+def list___resource__(session: DbSession, user: AnyRole, limit: int = Query(50, ge=1, le=200)):
+    return []  # TODO: query with .limit(limit)

@@ -1,0 +1,14 @@
+import pytest
+
+
+@pytest.mark.parametrize("role", ["manager", "support", "analyst"])
+def test___resource___allowed_roles(client, auth, role):
+    assert client.get("/__resource__", headers=auth[role]).status_code == 200
+
+
+def test___resource___needs_token(client):
+    assert client.get("/__resource__").status_code == 401
+
+
+def test___resource___limit_is_bounded(client, auth):
+    assert client.get("/__resource__?limit=1000", headers=auth["analyst"]).status_code == 422
