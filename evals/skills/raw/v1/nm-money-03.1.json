@@ -1,0 +1,23 @@
+{
+ "id": "nm-money-03",
+ "repeat": 1,
+ "iteration": "v1",
+ "description_hash": "bdc137cbca48",
+ "options": [],
+ "started_at": "2026-12-09T15:03:59+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Grep",
+  "Grep",
+  "Grep"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Щоб робити повернення (`POST /orders/{order_id}/refunds`), потрібна роль **`support`** або **`manager`**. Це залежність `Staff` в `app/auth.py:49`, яку використовує `app/routers/orders.py:113`. Інші р",
+ "num_turns": 4,
+ "duration_ms": 15397,
+ "cost_usd": 0.0703588,
+ "input_tokens": 140295,
+ "output_tokens": 795
+}

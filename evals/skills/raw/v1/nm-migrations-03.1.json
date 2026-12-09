@@ -1,0 +1,19 @@
+{
+ "id": "nm-migrations-03",
+ "repeat": 1,
+ "iteration": "v1",
+ "description_hash": "bdc137cbca48",
+ "options": [],
+ "started_at": "2026-12-09T15:05:13+00:00",
+ "skills_fired": [],
+ "tools_used": [],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Індекс у PostgreSQL — це допоміжна структура даних, яка прискорює пошук рядків у таблиці. Його можна уявити як предметний покажчик у книзі. Щоб знайти потрібну тему, ви не гортаєте всю книгу, а дивите",
+ "num_turns": 1,
+ "duration_ms": 6985,
+ "cost_usd": 0.049557399999999995,
+ "input_tokens": 33409,
+ "output_tokens": 823
+}

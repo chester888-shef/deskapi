@@ -1,0 +1,22 @@
+{
+ "id": "nm-endpoint-05",
+ "repeat": 1,
+ "iteration": "v1",
+ "description_hash": "bdc137cbca48",
+ "options": [],
+ "started_at": "2026-12-09T15:08:14+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Grep",
+  "Read"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Обидві залежності в `app/auth.py:49-50` побудовані через `require_roles(...)`. Вони відрізняються лише переліком дозволених ролей:\n\n| Залежність | Дозволені ролі | Де використовується |\n|---|---|---|\n",
+ "num_turns": 3,
+ "duration_ms": 10427,
+ "cost_usd": 0.062528,
+ "input_tokens": 102585,
+ "output_tokens": 804
+}

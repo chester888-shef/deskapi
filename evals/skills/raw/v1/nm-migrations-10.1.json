@@ -1,0 +1,19 @@
+{
+ "id": "nm-migrations-10",
+ "repeat": 1,
+ "iteration": "v1",
+ "description_hash": "bdc137cbca48",
+ "options": [],
+ "started_at": "2026-12-09T15:06:12+00:00",
+ "skills_fired": [],
+ "tools_used": [],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Зазвичай це `DateTime(timezone=True)` (у SQLAlchemy) або `TIMESTAMPTZ` у PostgreSQL. Є кілька причин.\n\n1. **Момент часу має бути однозначним.** Без часової зони `2026-12-09 15:00` може означати Київ, ",
+ "num_turns": 1,
+ "duration_ms": 8654,
+ "cost_usd": 0.048648199999999996,
+ "input_tokens": 33402,
+ "output_tokens": 735
+}

@@ -1,0 +1,22 @@
+{
+ "id": "nm-money-06",
+ "repeat": 1,
+ "iteration": "v1",
+ "description_hash": "bdc137cbca48",
+ "options": [],
+ "started_at": "2026-12-09T15:04:29+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Grep",
+  "Grep"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Токени користувачів у DeskAPI зберігаються лише як хеші, у відкритому вигляді їх у базі немає.\n\n**Зберігання**\n- У моделі `User` (`app/models.py:39`) є колонка `token_hash` типу `String(64)` з обмежен",
+ "num_turns": 3,
+ "duration_ms": 11068,
+ "cost_usd": 0.07297139999999999,
+ "input_tokens": 104823,
+ "output_tokens": 1174
+}

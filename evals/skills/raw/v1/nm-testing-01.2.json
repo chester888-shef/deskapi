@@ -1,0 +1,23 @@
+{
+ "id": "nm-testing-01",
+ "repeat": 2,
+ "iteration": "v1",
+ "description_hash": "bdc137cbca48",
+ "options": [],
+ "started_at": "2026-12-09T15:06:22+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Glob",
+  "Read",
+  "Read"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Потрібні Docker із Compose та Python 3. З кореня проєкту виконайте:\n\n```sh\npython3 scripts/init_env.py                    # створює .env з випадковими паролями й токенами\ndocker compose up -d --build ",
+ "num_turns": 4,
+ "duration_ms": 6173,
+ "cost_usd": 0.058199100000000004,
+ "input_tokens": 101300,
+ "output_tokens": 644
+}

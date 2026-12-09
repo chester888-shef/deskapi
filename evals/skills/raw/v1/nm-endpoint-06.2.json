@@ -1,0 +1,21 @@
+{
+ "id": "nm-endpoint-06",
+ "repeat": 2,
+ "iteration": "v1",
+ "description_hash": "bdc137cbca48",
+ "options": [],
+ "started_at": "2026-12-09T15:08:27+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Grep"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Повертається **404** з повідомленням `\"Order not found\"`.\n\n- `app/routers/orders.py:39` — `raise HTTPException(404, \"Order not found\")`\n- `app/refunds.py:75` — `raise RefundError(404, \"Order not found",
+ "num_turns": 2,
+ "duration_ms": 3516,
+ "cost_usd": 0.047422599999999995,
+ "input_tokens": 67266,
+ "output_tokens": 259
+}

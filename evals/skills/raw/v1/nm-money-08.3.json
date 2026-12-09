@@ -1,0 +1,23 @@
+{
+ "id": "nm-money-08",
+ "repeat": 3,
+ "iteration": "v1",
+ "description_hash": "bdc137cbca48",
+ "options": [],
+ "started_at": "2026-12-09T15:04:50+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Grep",
+  "Read",
+  "Read"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "У DeskAPI різниця між `support` і `manager` така (`README.md:25`, `app/auth.py:49-50`, `app/refunds.py:83`):\n\n| Дія | support | manager |\n|---|---|---|\n| Читання (замовлення, звіт, ціна, резерви) | та",
+ "num_turns": 4,
+ "duration_ms": 7703,
+ "cost_usd": 0.0692236,
+ "input_tokens": 105044,
+ "output_tokens": 895
+}

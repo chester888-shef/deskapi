@@ -1,0 +1,24 @@
+{
+ "id": "nm-testing-02",
+ "repeat": 2,
+ "iteration": "v1",
+ "description_hash": "bdc137cbca48",
+ "options": [],
+ "started_at": "2026-12-09T15:06:32+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Grep",
+  "Glob",
+  "Grep",
+  "Read"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Для цього в проєкті є скрипт `app/seed.py`. Він створює синтетичні, відтворювані дані.\n\n**Кроки (з README):**\n\n```sh\npython3 scripts/init_env.py                    # випадкові паролі й токени в .env\nd",
+ "num_turns": 5,
+ "duration_ms": 10937,
+ "cost_usd": 0.0706415,
+ "input_tokens": 103498,
+ "output_tokens": 1133
+}

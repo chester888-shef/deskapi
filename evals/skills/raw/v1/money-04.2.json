@@ -1,0 +1,26 @@
+{
+ "id": "money-04",
+ "repeat": 2,
+ "iteration": "v1",
+ "description_hash": "bdc137cbca48",
+ "options": [],
+ "started_at": "2026-12-09T11:30:26+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Grep",
+  "Read",
+  "Read",
+  "Read",
+  "Grep",
+  "Grep",
+  "Bash"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "num_turns": 8,
+ "duration_ms": 21116,
+ "cost_usd": 0.1010925,
+ "input_tokens": 181536,
+ "output_tokens": 2533
+}

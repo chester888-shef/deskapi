@@ -1,0 +1,21 @@
+{
+ "id": "nm-money-09",
+ "repeat": 2,
+ "iteration": "v1",
+ "description_hash": "bdc137cbca48",
+ "options": [],
+ "started_at": "2026-12-09T15:04:59+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Grep"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Запит `GET /health` повертає `{\"status\": \"ok\"}` зі статусом 200 (`app/main.py:11-13`).\n\nВін публічний: автентифікація й перевірка ролей не потрібні. Ендпоінт не звертається до бази, тож відповідає, на",
+ "num_turns": 2,
+ "duration_ms": 3484,
+ "cost_usd": 0.05459459999999999,
+ "input_tokens": 69006,
+ "output_tokens": 269
+}

@@ -1,0 +1,28 @@
+{
+ "id": "migrations-14",
+ "repeat": 2,
+ "iteration": "v1",
+ "description_hash": "bdc137cbca48",
+ "options": [],
+ "started_at": "2026-12-09T11:37:25+00:00",
+ "skills_fired": [
+  "deskapi-migrations"
+ ],
+ "tools_used": [
+  "Skill",
+  "Glob",
+  "Read",
+  "Glob",
+  "Bash",
+  "Read",
+  "Glob"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "num_turns": 9,
+ "duration_ms": 13243,
+ "cost_usd": 0.092891,
+ "input_tokens": 142820,
+ "output_tokens": 1464
+}

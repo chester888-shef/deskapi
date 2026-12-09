@@ -1,0 +1,29 @@
+{
+ "id": "money-05",
+ "repeat": 3,
+ "iteration": "v1",
+ "description_hash": "bdc137cbca48",
+ "options": [],
+ "started_at": "2026-12-09T11:30:48+00:00",
+ "skills_fired": [
+  "deskapi-money"
+ ],
+ "tools_used": [
+  "Skill",
+  "Grep",
+  "Read",
+  "Read",
+  "Grep",
+  "Read",
+  "Bash",
+  "Read"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "num_turns": 10,
+ "duration_ms": 14316,
+ "cost_usd": 0.0919058,
+ "input_tokens": 180356,
+ "output_tokens": 1542
+}

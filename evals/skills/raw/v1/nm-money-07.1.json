@@ -1,0 +1,22 @@
+{
+ "id": "nm-money-07",
+ "repeat": 1,
+ "iteration": "v1",
+ "description_hash": "bdc137cbca48",
+ "options": [],
+ "started_at": "2026-12-09T15:04:38+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Glob",
+  "Grep"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Тека `app/` — це FastAPI-застосунок DeskAPI.\n\n```\napp/\n├── __init__.py\n├── main.py            # FastAPI-застосунок: /health, /me, підключення роутерів\n├── config.py          # конфігурація (database_u",
+ "num_turns": 3,
+ "duration_ms": 12040,
+ "cost_usd": 0.0632728,
+ "input_tokens": 102342,
+ "output_tokens": 900
+}

@@ -1,0 +1,19 @@
+{
+ "id": "nm-testing-06",
+ "repeat": 3,
+ "iteration": "v1",
+ "description_hash": "bdc137cbca48",
+ "options": [],
+ "started_at": "2026-12-09T15:07:02+00:00",
+ "skills_fired": [],
+ "tools_used": [],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Виконайте в корені проєкту, де лежить `docker-compose.yml`:\n\n```bash\ndocker compose stop\n```\n\nЦе зупиняє контейнери проєкту, але не видаляє їх. Потім їх можна запустити знову через `docker compose sta",
+ "num_turns": 1,
+ "duration_ms": 4091,
+ "cost_usd": 0.0436707,
+ "input_tokens": 33402,
+ "output_tokens": 397
+}

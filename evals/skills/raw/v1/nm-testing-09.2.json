@@ -1,0 +1,22 @@
+{
+ "id": "nm-testing-09",
+ "repeat": 2,
+ "iteration": "v1",
+ "description_hash": "bdc137cbca48",
+ "options": [],
+ "started_at": "2026-12-09T15:07:13+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Grep",
+  "Glob"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Проєкт використовує такі порти (з `compose.yaml`):\n\n| Сервіс | Порт у контейнері | Порт на хості | Примітка |\n|---|---|---|---|\n| API (uvicorn) | 8000 | **8010** | `127.0.0.1:8010:8000`, Swagger UI: h",
+ "num_turns": 3,
+ "duration_ms": 5217,
+ "cost_usd": 0.05257719999999999,
+ "input_tokens": 67446,
+ "output_tokens": 535
+}

@@ -1,0 +1,19 @@
+{
+ "id": "nm-testing-05",
+ "repeat": 2,
+ "iteration": "v1",
+ "description_hash": "bdc137cbca48",
+ "options": [],
+ "started_at": "2026-12-09T15:06:52+00:00",
+ "skills_fired": [],
+ "tools_used": [],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Ось основні способи переглянути логи контейнера `api`:\n\n**Docker Compose** (якщо сервіс називається `api` у `docker-compose.yml`):\n```bash\ndocker compose logs api            # усі логи\ndocker compose ",
+ "num_turns": 1,
+ "duration_ms": 9763,
+ "cost_usd": 0.0442597,
+ "input_tokens": 33402,
+ "output_tokens": 456
+}

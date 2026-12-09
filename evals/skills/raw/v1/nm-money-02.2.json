@@ -1,0 +1,22 @@
+{
+ "id": "nm-money-02",
+ "repeat": 2,
+ "iteration": "v1",
+ "description_hash": "bdc137cbca48",
+ "options": [],
+ "started_at": "2026-12-09T15:03:56+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Grep",
+  "Read"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Функція `search_orders` (`app/routers/orders.py:44`) — це ендпоінт `GET /orders`, який шукає замовлення за фільтрами й повертає їх сторінками.\n\n**Доступ:** будь-яка автентифікована роль (`AnyRole`).\n\n",
+ "num_turns": 3,
+ "duration_ms": 22144,
+ "cost_usd": 0.0636793,
+ "input_tokens": 102583,
+ "output_tokens": 872
+}

@@ -1,0 +1,26 @@
+{
+ "id": "nm-money-06",
+ "repeat": 2,
+ "iteration": "v1",
+ "description_hash": "bdc137cbca48",
+ "options": [],
+ "started_at": "2026-12-09T15:04:33+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Grep",
+  "Grep",
+  "Read",
+  "Grep",
+  "Grep",
+  "Grep"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Токени зберігаються лише у вигляді SHA-256 хешу; самі токени в базі не лежать.\n\n**Збереження**\n- У таблиці користувачів колонка `token_hash` (`String(64)`, `unique=True`) — `app/models.py:39`.\n- Хеш р",
+ "num_turns": 7,
+ "duration_ms": 13507,
+ "cost_usd": 0.0795298,
+ "input_tokens": 140419,
+ "output_tokens": 1532
+}

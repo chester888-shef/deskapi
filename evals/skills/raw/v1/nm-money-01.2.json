@@ -1,0 +1,23 @@
+{
+ "id": "nm-money-01",
+ "repeat": 2,
+ "iteration": "v1",
+ "description_hash": "bdc137cbca48",
+ "options": [],
+ "started_at": "2026-12-09T15:03:40+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Grep",
+  "Grep",
+  "Read"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Поле зі статусом замовлення називається **`status`**. Воно оголошене в моделі `Order` у `app/models.py:69`:\n\n```python\nstatus: Mapped[str] = mapped_column(String(32), index=True)\n```\n\nЦе рядок до 32 с",
+ "num_turns": 4,
+ "duration_ms": 6427,
+ "cost_usd": 0.057080099999999995,
+ "input_tokens": 101828,
+ "output_tokens": 587
+}
