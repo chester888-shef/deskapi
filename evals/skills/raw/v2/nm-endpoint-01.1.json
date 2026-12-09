@@ -1,0 +1,37 @@
+{
+ "id": "nm-endpoint-01",
+ "repeat": 1,
+ "iteration": "v2",
+ "description_hash": "55711e4c2f33",
+ "options": [],
+ "started_at": "2026-12-09T15:21:29+00:00",
+ "skills_fired": [
+  "deskapi-money"
+ ],
+ "tools_used": [
+  "Skill",
+  "Grep",
+  "Read",
+  "Read",
+  "Read",
+  "Grep",
+  "Read",
+  "Grep",
+  "Grep",
+  "Read",
+  "Grep",
+  "Read",
+  "Agent",
+  "Edit",
+  "Bash"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Помилку я не виправив і не відтворив. Фоновий агент нічого не змінив: у цій сесії йому недоступні `Edit` і `Bash`, тож тест він не додав і не запускав. У мене самого цих інструментів теж немає, лише ч",
+ "num_turns": 1,
+ "duration_ms": 4945,
+ "cost_usd": 0.19589029999999996,
+ "input_tokens": 47410,
+ "output_tokens": 656
+}

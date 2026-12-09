@@ -1,0 +1,25 @@
+{
+ "id": "testing-07",
+ "repeat": 1,
+ "iteration": "v2",
+ "description_hash": "55711e4c2f33",
+ "options": [],
+ "started_at": "2026-12-09T15:20:33+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Glob",
+  "Grep",
+  "Glob",
+  "Read",
+  "Glob"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "У проєкті є три групи готових заготовок для перевірок.\n\n## 1. Фікстури pytest (`tests/conftest.py`)\n- **`engine`** (на сесію) створює окрему базу `<назва>_test` у PostgreSQL і накочує на неї міграції ",
+ "num_turns": 6,
+ "duration_ms": 10692,
+ "cost_usd": 0.0736941,
+ "input_tokens": 104870,
+ "output_tokens": 1310
+}

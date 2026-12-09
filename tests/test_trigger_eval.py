@@ -122,3 +122,43 @@ def test_budget_stops_on_limit_and_on_cost_cap():
     limit = te.Budget()
     limit.add(0.0, "You've hit your 5-hour limit")
     assert limit.stop.is_set() and limit.limit_hit
+
+
+def test_wrong_query_ids_picks_only_queries_with_a_wrong_valid_run(tmp_path, monkeypatch):
+    raw = tmp_path / "raw" / "x"
+    raw.mkdir(parents=True)
+    runs = {
+        "a.1": {"id": "a", "skills_fired": ["deskapi-money"]},
+        "a.2": {"id": "a", "skills_fired": []},
+        "b.1": {"id": "b", "skills_fired": []},
+        "c.1": {"id": "c", "skills_fired": [], "error": "limit"},
+    }
+    for name, record in runs.items():
+        (raw / f"{name}.json").write_text(json.dumps(record))
+    monkeypatch.setattr(te, "HERE", tmp_path)
+    queries = {
+        "a": {"expected": ["deskapi-money"]},
+        "b": {"expected": []},
+        "c": {"expected": ["deskapi-money"]},
+    }
+    assert te.wrong_query_ids("x", queries) == {"a"}
+
+
+def test_lenient_metrics_ignore_also_ok_firings_only():
+    queries = {
+        "q": {"expected": ["deskapi-testing"], "also_ok": ["deskapi-money"]},
+        "r": {"expected": ["deskapi-testing"]},
+    }
+    records = [
+        {"id": "q", "skills_fired": ["deskapi-testing", "deskapi-money"]},
+        {"id": "r", "skills_fired": ["deskapi-testing", "deskapi-money"]},
+    ]
+    strict = te.metrics(records, queries)["deskapi-money"]
+    lenient = te.metrics(records, queries, lenient=True)["deskapi-money"]
+    assert strict["fp"] == 2 and lenient["fp"] == 1
+    assert te.metrics(records, queries, lenient=True)["deskapi-testing"]["recall"] == 1.0
+
+
+def test_also_ok_never_names_the_expected_skill():
+    for query in QUERIES.values():
+        assert not set(query.get("also_ok", [])) & set(query["expected"])

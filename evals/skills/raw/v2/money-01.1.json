@@ -1,0 +1,28 @@
+{
+ "id": "money-01",
+ "repeat": 1,
+ "iteration": "v2",
+ "description_hash": "55711e4c2f33",
+ "options": [],
+ "started_at": "2026-12-09T15:19:45+00:00",
+ "skills_fired": [
+  "deskapi-money"
+ ],
+ "tools_used": [
+  "Skill",
+  "Grep",
+  "Read",
+  "Read",
+  "Read",
+  "Read"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Перш ніж щось міняти, мені треба уточнити кілька речей. Від відповідей залежить дизайн, а зміна зачепить схему бази й гроші.\n\nУ DeskAPI зараз немає ендпоінта створення чи редагування замовлення. Є пош",
+ "num_turns": 8,
+ "duration_ms": 13191,
+ "cost_usd": 0.1023306,
+ "input_tokens": 101149,
+ "output_tokens": 1416
+}

@@ -4,6 +4,8 @@
   python3 evals/skills/trigger_eval.py run    --iteration v1 [--repeats 3] [--workers 4] [--limit N]
   python3 evals/skills/trigger_eval.py report --iteration v1
   python3 evals/skills/trigger_eval.py revalidate --iteration v1   # re-check saved logs
+  python3 evals/skills/trigger_eval.py run --iteration v2 --repeats 1 --ids-from v1 --max-cost 4
+  python3 evals/skills/trigger_eval.py compare --base v1 --new v2
 
 Every run is a fresh `claude -p` session. Results are saved one file per run in
 evals/skills/raw/<iteration>/, so a stopped run continues where it stopped (finished runs are
@@ -116,8 +118,13 @@ def description_hash() -> str:
     return digest.hexdigest()[:12]
 
 
-def metrics(records: list[dict], queries: dict[str, dict]) -> dict[str, dict]:
-    """Per skill: counts, recall, precision and the queries that went wrong."""
+def metrics(
+    records: list[dict], queries: dict[str, dict], lenient: bool = False
+) -> dict[str, dict]:
+    """Per skill: counts, recall, precision and the queries that went wrong.
+
+    lenient=True ignores a firing that the query lists in "also_ok" (second area of the task).
+    """
     result = {}
     for skill in SKILLS:
         tp = fn = fp = tn = 0
@@ -131,6 +138,8 @@ def metrics(records: list[dict], queries: dict[str, dict]) -> dict[str, dict]:
                 fn += 1
                 missed.append(record["id"])
             elif fired:
+                if lenient and skill in queries[record["id"]].get("also_ok", []):
+                    continue
                 fp += 1
                 extra.append(record["id"])
             else:
@@ -212,6 +221,9 @@ def command_run(args) -> int:
             todo.append((query, repeat))
     if args.only:
         todo = [t for t in todo if t[0]["id"].startswith(args.only)]
+    if args.ids_from:
+        wrong = wrong_query_ids(args.ids_from, queries)
+        todo = [t for t in todo if t[0]["id"] in wrong]
     todo = todo[: args.limit] if args.limit else todo
     print(f"iteration {args.iteration}: {len(todo)} runs to do, descriptions {digest}", flush=True)
 
@@ -249,6 +261,49 @@ def command_run(args) -> int:
     return 1 if failures else 0
 
 
+def wrong_query_ids(iteration: str, queries: dict[str, dict]) -> set[str]:
+    """Queries where at least one valid run of the iteration fired a wrong set of skills."""
+    wrong = set()
+    for path in (HERE / "raw" / iteration).glob("*.json"):
+        record = json.loads(path.read_text())
+        if "error" not in record and set(record["skills_fired"]) != set(
+            queries[record["id"]]["expected"]
+        ):
+            wrong.add(record["id"])
+    return wrong
+
+
+def command_compare(args) -> int:
+    """Per query: share of correct runs in the base iteration versus the new one."""
+    queries = load_queries()
+    share = {}
+    for name in (args.base, args.new):
+        counts: dict[str, list[int]] = {}
+        for path in (HERE / "raw" / name).glob("*.json"):
+            record = json.loads(path.read_text())
+            if "error" in record:
+                continue
+            ok = set(record["skills_fired"]) == set(queries[record["id"]]["expected"])
+            counts.setdefault(record["id"], []).append(int(ok))
+        share[name] = counts
+    lines = [f"| Query | {args.base} correct | {args.new} correct |", "|---|---|---|"]
+    better = worse = 0
+    for qid in sorted(share[args.new]):
+        old, new = share[args.base].get(qid, []), share[args.new][qid]
+        old_rate, new_rate = sum(old) / len(old), sum(new) / len(new)
+        better += new_rate > old_rate
+        worse += new_rate < old_rate
+        lines.append(f"| {qid} | {sum(old)}/{len(old)} | {sum(new)}/{len(new)} |")
+    lines += [
+        "",
+        f"Better: {better}, worse: {worse}, same: {len(share[args.new]) - better - worse}",
+    ]
+    text = "\n".join(lines) + "\n"
+    (HERE / f"compare-{args.base}-{args.new}.md").write_text(text, encoding="utf-8")
+    print(text)
+    return 0
+
+
 def command_revalidate(args) -> int:
     """Re-check saved raw logs with the current rules and mark invalid runs as failed."""
     marked = 0
@@ -277,6 +332,7 @@ def command_report(args) -> int:
         print("no finished runs", file=sys.stderr)
         return 2
     table = metrics(good, queries)
+    lenient = metrics(good, queries, lenient=True)
     models = sorted({r.get("model") or "?" for r in good})
     versions = sorted({r.get("claude_code_version") or "?" for r in good})
     hashes = sorted({r["description_hash"] for r in good})
@@ -301,8 +357,8 @@ def command_report(args) -> int:
         + [
             "",
             "| Skill | Fired as expected | Missed | False fires | Recall (goal 80%) "
-            "| Precision (goal 90%) |",
-            "|---|---|---|---|---|---|",
+            "| Precision strict (goal 90%) | Precision lenient |",
+            "|---|---|---|---|---|---|---|",
         ]
     )
     for skill, m in table.items():
@@ -310,13 +366,23 @@ def command_report(args) -> int:
             m["recall"] is not None and m["recall"] >= MIN_RECALL
             and m["precision"] is not None and m["precision"] >= MIN_PRECISION
         )  # fmt: skip
+        soft = lenient[skill]
+        soft_ok = (
+            soft["recall"] is not None and soft["recall"] >= MIN_RECALL
+            and soft["precision"] is not None and soft["precision"] >= MIN_PRECISION
+        )  # fmt: skip
         lines.append(
             f"| {skill} | {m['tp']} | {m['fn']} | {m['fp']} | {pct(m['recall'])} | "
-            f"{pct(m['precision'])} {'✅' if ok else '❌'} |"
+            f"{pct(m['precision'])} {'✅' if ok else '❌'} | "
+            f"{pct(soft['precision'])} {'✅' if soft_ok else '❌'} |"
         )
     lines += ["", "## Queries that went wrong", ""]
     for skill, m in table.items():
-        lines.append(f"- **{skill}**: missed {m['missed'] or '-'}; false fires {m['extra'] or '-'}")
+        soft = lenient[skill]["extra"]
+        lines.append(
+            f"- **{skill}**: missed {m['missed'] or '-'}; false fires {m['extra'] or '-'}; "
+            f"after also_ok {soft or '-'}"
+        )
     text = "\n".join(lines) + "\n"
     (HERE / f"report-{args.iteration}.md").write_text(text, encoding="utf-8")
     print(text)
@@ -334,14 +400,25 @@ def main(argv: list[str]) -> int:
     run.add_argument("--model", default="", help="e.g. haiku, sonnet; default: your setting")
     run.add_argument("--effort", default="", help="low, medium, high, xhigh, max")
     run.add_argument("--max-cost", type=float, default=0.0, help="stop starting runs after USD")
+    run.add_argument(
+        "--ids-from", default="", help="only queries that went wrong in this iteration"
+    )
     run.add_argument("--only", default="", help="only queries whose id starts with this")
+    compare = sub.add_parser("compare")
+    compare.add_argument("--base", required=True)
+    compare.add_argument("--new", required=True)
     revalidate = sub.add_parser("revalidate")
     revalidate.add_argument("--iteration", required=True)
     report = sub.add_parser("report")
     report.add_argument("--iteration", required=True)
     report.add_argument("--repeats", type=int, default=3)
     args = parser.parse_args(argv)
-    commands = {"run": command_run, "report": command_report, "revalidate": command_revalidate}
+    commands = {
+        "run": command_run,
+        "report": command_report,
+        "revalidate": command_revalidate,
+        "compare": command_compare,
+    }
     return commands[args.command](args)
 
 

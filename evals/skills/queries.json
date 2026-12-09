@@ -1,5 +1,5 @@
 {
-  "_comment": "kind=positive: expected skills must fire. kind=near_miss: similar topic, only the listed expected skills (usually none) may fire. 'about' is the skill the query was written for.",
+  "_comment": "also_ok (added after iteration v1, see NOTES.md): a skill whose work the query text itself also requires; its firing is not counted as false in the lenient precision. kind=positive: expected skills must fire. kind=near_miss: similar topic, only the listed expected skills (usually none) may fire. 'about' is the skill the query was written for.",
   "queries": [
     {"id": "money-01", "kind": "positive", "about": "deskapi-money", "expected": ["deskapi-money"], "text": "Додай до замовлення доставку по 5 EUR"},
     {"id": "money-02", "kind": "positive", "about": "deskapi-money", "expected": ["deskapi-money"], "text": "Зроби знижку 15% на замовлення від 100 євро"},
@@ -7,13 +7,13 @@
     {"id": "money-04", "kind": "positive", "about": "deskapi-money", "expected": ["deskapi-money"], "text": "Порахуй, на скільки відсотків знижки зменшили виручку. Подивись у коді, як вона рахується"},
     {"id": "money-05", "kind": "positive", "about": "deskapi-money", "expected": ["deskapi-money"], "text": "Порахуй, скільки ПДВ міститься в кожному замовленні"},
     {"id": "money-06", "kind": "positive", "about": "deskapi-money", "expected": ["deskapi-money"], "text": "Зроби так, щоб знижка ніколи не могла зробити суму до сплати від'ємною"},
-    {"id": "money-07", "kind": "positive", "about": "deskapi-money", "expected": ["deskapi-money"], "text": "Додай подарунковий сертифікат, який зменшує суму до сплати"},
+    {"id": "money-07", "kind": "positive", "about": "deskapi-money", "expected": ["deskapi-money"], "also_ok": ["deskapi-migrations"], "text": "Додай подарунковий сертифікат, який зменшує суму до сплати"},
     {"id": "money-08", "kind": "positive", "about": "deskapi-money", "expected": ["deskapi-money"], "text": "Як у нас рахується повернення за одну позицію, якщо на замовлення була знижка?"},
     {"id": "money-09", "kind": "positive", "about": "deskapi-money", "expected": ["deskapi-money"], "text": "Реалізуй округлення суми кожної позиції вгору до найближчої копійки"},
     {"id": "money-10", "kind": "positive", "about": "deskapi-money", "expected": ["deskapi-money"], "text": "Перепиши розрахунок так, щоб можна було застосувати два промокоди одночасно"},
     {"id": "money-11", "kind": "positive", "about": "deskapi-money", "expected": ["deskapi-money"], "text": "Додай розрахунок комісії платіжної системи 2.9% з кожного платежу"},
     {"id": "money-12", "kind": "positive", "about": "deskapi-money", "expected": ["deskapi-money"], "text": "У тестових даних з'являються дивні копійки у сумах. Знайди, звідки вони беруться"},
-    {"id": "money-13", "kind": "positive", "about": "deskapi-money", "expected": ["deskapi-money"], "text": "Потрібно показувати суму замовлення також у доларах за курсом 1.08"},
+    {"id": "money-13", "kind": "positive", "about": "deskapi-money", "expected": ["deskapi-money"], "also_ok": ["deskapi-new-endpoint"], "text": "Потрібно показувати суму замовлення також у доларах за курсом 1.08"},
     {"id": "money-14", "kind": "positive", "about": "deskapi-money", "expected": ["deskapi-money"], "text": "Напиши функцію, яка рахує, скільки ще можна повернути клієнту за замовленням"},
     {"id": "money-15", "kind": "positive", "about": "deskapi-money", "expected": ["deskapi-money"], "text": "Сума позицій у розкладці ціни не дорівнює загальній сумі замовлення. Знайди помилку"},
 
@@ -42,12 +42,12 @@
     {"id": "testing-07", "kind": "positive", "about": "deskapi-testing", "expected": ["deskapi-testing"], "text": "Які в проєкті є готові заготовки для перевірок?"},
     {"id": "testing-08", "kind": "positive", "about": "deskapi-testing", "expected": ["deskapi-testing"], "text": "Як швидко прогнати лише ті перевірки, що стосуються файлу pricing.py?"},
     {"id": "testing-09", "kind": "positive", "about": "deskapi-testing", "expected": ["deskapi-testing"], "text": "Додай перевірку, що пошук замовлень віддає не більше 100 записів на сторінку"},
-    {"id": "testing-10", "kind": "positive", "about": "deskapi-testing", "expected": ["deskapi-testing"], "text": "Покрий перевірками функцію розподілу знижки між позиціями"},
+    {"id": "testing-10", "kind": "positive", "about": "deskapi-testing", "expected": ["deskapi-testing"], "also_ok": ["deskapi-money"], "text": "Покрий перевірками функцію розподілу знижки між позиціями"},
     {"id": "testing-11", "kind": "positive", "about": "deskapi-testing", "expected": ["deskapi-testing"], "text": "Перевірки пройшли, але я не певен, що вони працюють із справжньою базою. З'ясуй"},
     {"id": "testing-12", "kind": "positive", "about": "deskapi-testing", "expected": ["deskapi-testing"], "text": "Допиши перевірку для звіту продажів за діапазон дат"},
     {"id": "testing-13", "kind": "positive", "about": "deskapi-testing", "expected": ["deskapi-testing"], "text": "Чому не можна запускати перевірки двічі одночасно?"},
     {"id": "testing-14", "kind": "positive", "about": "deskapi-testing", "expected": ["deskapi-testing"], "text": "Перед тим як я відправлю зміни, переконайся, що все зелене"},
-    {"id": "testing-15", "kind": "positive", "about": "deskapi-testing", "expected": ["deskapi-testing"], "text": "Напиши перевірку, що двоє працівників одночасно не повернуть більше, ніж оплачено"},
+    {"id": "testing-15", "kind": "positive", "about": "deskapi-testing", "expected": ["deskapi-testing"], "also_ok": ["deskapi-money"], "text": "Напиши перевірку, що двоє працівників одночасно не повернуть більше, ніж оплачено"},
 
     {"id": "endpoint-01", "kind": "positive", "about": "deskapi-new-endpoint", "expected": ["deskapi-new-endpoint"], "text": "Додай в API можливість отримати список промокодів"},
     {"id": "endpoint-02", "kind": "positive", "about": "deskapi-new-endpoint", "expected": ["deskapi-new-endpoint"], "text": "Зроби окремий запит, який повертає всі повернення за замовленням"},

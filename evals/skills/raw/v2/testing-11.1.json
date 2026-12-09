@@ -1,0 +1,30 @@
+{
+ "id": "testing-11",
+ "repeat": 1,
+ "iteration": "v2",
+ "description_hash": "55711e4c2f33",
+ "options": [],
+ "started_at": "2026-12-09T15:20:44+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Glob",
+  "Grep",
+  "Read",
+  "Read",
+  "Bash",
+  "Grep",
+  "Read",
+  "Glob",
+  "Grep",
+  "Grep"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Коротко: за кодом тести працюють із справжнім PostgreSQL, але лише частина з них. Запустити їх і підтвердити це я не зміг, бо Bash у цій сесії вимкнено.\n\n**Що показує код**\n- `tests/conftest.py` підкл",
+ "num_turns": 11,
+ "duration_ms": 20806,
+ "cost_usd": 0.1054682,
+ "input_tokens": 219367,
+ "output_tokens": 2442
+}
