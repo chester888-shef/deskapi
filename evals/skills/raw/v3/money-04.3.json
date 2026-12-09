@@ -1,0 +1,30 @@
+{
+ "id": "money-04",
+ "repeat": 3,
+ "iteration": "v3",
+ "description_hash": "55711e4c2f33",
+ "options": [],
+ "started_at": "2026-12-09T16:14:52+00:00",
+ "skills_fired": [
+  "deskapi-money"
+ ],
+ "tools_used": [
+  "Skill",
+  "Grep",
+  "Read",
+  "Read",
+  "Read",
+  "Read",
+  "Grep",
+  "Bash"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Точного відсотка я не порахував: Bash у цій сесії вимкнений, тож код запустити не вдалося. Нижче те, що видно з коду, і формула.\n\n**Як виручка рахується в коді**\n- У `app/routers/reports.py:20` поле `",
+ "num_turns": 10,
+ "duration_ms": 19937,
+ "cost_usd": 0.10253749999999999,
+ "input_tokens": 183406,
+ "output_tokens": 2319
+}

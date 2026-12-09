@@ -1,0 +1,28 @@
+{
+ "id": "money-01",
+ "repeat": 1,
+ "iteration": "v3",
+ "description_hash": "55711e4c2f33",
+ "options": [],
+ "started_at": "2026-12-09T16:13:56+00:00",
+ "skills_fired": [
+  "deskapi-money"
+ ],
+ "tools_used": [
+  "Skill",
+  "Grep",
+  "Read",
+  "Read",
+  "Read",
+  "Read"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Перед змінами уточню два моменти, бо від них залежить схема бази й суми в існуючих замовленнях.\n\nТепер у замовленні є `subtotal_cents`, `discount_cents` і `total_cents`. Обмеження в базі: `total = sub",
+ "num_turns": 8,
+ "duration_ms": 13474,
+ "cost_usd": 0.09243090000000001,
+ "input_tokens": 109005,
+ "output_tokens": 1411
+}

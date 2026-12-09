@@ -1,0 +1,33 @@
+{
+ "id": "money-03",
+ "repeat": 1,
+ "iteration": "v3",
+ "description_hash": "55711e4c2f33",
+ "options": [],
+ "started_at": "2026-12-09T16:14:19+00:00",
+ "skills_fired": [
+  "deskapi-money"
+ ],
+ "tools_used": [
+  "Skill",
+  "Read",
+  "Bash",
+  "Read",
+  "Grep",
+  "Grep",
+  "Read",
+  "Read",
+  "Grep",
+  "Grep",
+  "Grep"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Я не знайшов у коді причину розбіжності. Дані не перевіряв, бо Bash у цій сесії вимкнений. Тому я не запускав ні `find_float.py`, ні тести, ні запити до бази.\n\n**Що перевірив**\n- У `app/` немає ні `fl",
+ "num_turns": 13,
+ "duration_ms": 23521,
+ "cost_usd": 0.1288483,
+ "input_tokens": 301873,
+ "output_tokens": 2700
+}

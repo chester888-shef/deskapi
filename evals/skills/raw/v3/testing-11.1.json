@@ -1,0 +1,28 @@
+{
+ "id": "testing-11",
+ "repeat": 1,
+ "iteration": "v3",
+ "description_hash": "55711e4c2f33",
+ "options": [],
+ "started_at": "2026-12-09T20:03:58+00:00",
+ "skills_fired": [
+  "deskapi-testing"
+ ],
+ "tools_used": [
+  "Skill",
+  "Grep",
+  "Read",
+  "Read",
+  "Bash",
+  "Grep"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Я не запускав тести: Bash у цій сесії вимкнено. Це висновок зі статичного аналізу коду, живого підтвердження в мене немає.\n\n**З коду випливає, що тести використовують справжню базу.**\n- `tests/conftes",
+ "num_turns": 8,
+ "duration_ms": 20139,
+ "cost_usd": 0.1110305,
+ "input_tokens": 190026,
+ "output_tokens": 2206
+}

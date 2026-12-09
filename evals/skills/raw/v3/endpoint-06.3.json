@@ -1,0 +1,31 @@
+{
+ "id": "endpoint-06",
+ "repeat": 3,
+ "iteration": "v3",
+ "description_hash": "55711e4c2f33",
+ "options": [],
+ "started_at": "2026-12-09T20:07:08+00:00",
+ "skills_fired": [
+  "deskapi-new-endpoint"
+ ],
+ "tools_used": [
+  "Skill",
+  "Grep",
+  "Read",
+  "Read",
+  "Grep",
+  "Read",
+  "Grep",
+  "Grep",
+  "Read"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Аналітик уже бачить частину журналу аудиту. `GET /orders/{id}` доступний для `AnyRole` і повертає в `history` записи audit log по цьому замовленню. Це підтверджує `tests/test_refunds.py:54`, де запит ",
+ "num_turns": 11,
+ "duration_ms": 15178,
+ "cost_usd": 0.097422,
+ "input_tokens": 183327,
+ "output_tokens": 1785
+}

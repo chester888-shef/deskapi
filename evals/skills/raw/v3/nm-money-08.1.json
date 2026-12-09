@@ -1,0 +1,23 @@
+{
+ "id": "nm-money-08",
+ "repeat": 1,
+ "iteration": "v3",
+ "description_hash": "55711e4c2f33",
+ "options": [],
+ "started_at": "2026-12-09T20:10:49+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Grep",
+  "Read",
+  "Grep"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Різниця в обсязі прав (за `app/auth.py`, `app/refunds.py`, `app/config.py`):\n\n| | **manager** | **support** |\n|---|---|---|\n| Читання даних | так | так |\n| Дії над замовленнями (`Staff`) | так | так |",
+ "num_turns": 4,
+ "duration_ms": 8721,
+ "cost_usd": 0.0628099,
+ "input_tokens": 102607,
+ "output_tokens": 824
+}

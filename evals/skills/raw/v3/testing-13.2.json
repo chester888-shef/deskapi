@@ -1,0 +1,23 @@
+{
+ "id": "testing-13",
+ "repeat": 2,
+ "iteration": "v3",
+ "description_hash": "55711e4c2f33",
+ "options": [],
+ "started_at": "2026-12-09T20:04:42+00:00",
+ "skills_fired": [
+  "deskapi-testing"
+ ],
+ "tools_used": [
+  "Skill"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Тести йдуть на справжньому PostgreSQL у спільній базі `deskapi_test`, і цю базу **створюють заново на кожному запуску**. Тому два прогони одночасно ламають один одного:\n\n- Другий прогін видаляє або пе",
+ "num_turns": 3,
+ "duration_ms": 6924,
+ "cost_usd": 0.05169870000000001,
+ "input_tokens": 67786,
+ "output_tokens": 563
+}

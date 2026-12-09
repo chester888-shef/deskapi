@@ -1,0 +1,23 @@
+{
+ "id": "nm-money-10",
+ "repeat": 3,
+ "iteration": "v3",
+ "description_hash": "55711e4c2f33",
+ "options": [],
+ "started_at": "2026-12-09T20:11:05+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Grep",
+  "Grep",
+  "Grep"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "У проєкті **3 ролі**:\n\n1. **manager** — менеджер. Має найширший доступ, наприклад до маршрутів із `Manager` (`app/auth.py:50`).\n2. **support** — підтримка. Входить до групи `Staff` разом із manager (`",
+ "num_turns": 4,
+ "duration_ms": 7292,
+ "cost_usd": 0.0575048,
+ "input_tokens": 102036,
+ "output_tokens": 658
+}

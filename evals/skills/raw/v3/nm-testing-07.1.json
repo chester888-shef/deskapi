@@ -1,0 +1,21 @@
+{
+ "id": "nm-testing-07",
+ "repeat": 1,
+ "iteration": "v3",
+ "description_hash": "55711e4c2f33",
+ "options": [],
+ "started_at": "2026-12-09T20:13:15+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Grep"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Сервер запускається так (з `README.md`):\n\n```bash\ndocker compose up -d --build --wait api\n```\n\nЩоб наповнити базу тестовими даними (1200 синтетичних замовлень), виконайте:\n\n```bash\ndocker compose exec",
+ "num_turns": 2,
+ "duration_ms": 4588,
+ "cost_usd": 0.049798499999999996,
+ "input_tokens": 67462,
+ "output_tokens": 322
+}

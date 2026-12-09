@@ -1,0 +1,21 @@
+{
+ "id": "nm-endpoint-08",
+ "repeat": 2,
+ "iteration": "v3",
+ "description_hash": "55711e4c2f33",
+ "options": [],
+ "started_at": "2026-12-09T20:14:59+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Grep"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Ось маршрути, що зараз є в API:\n\n**Загальні** (`app/main.py`)\n- `GET /health`\n- `GET /me`\n\n**Замовлення** (`app/routers/orders.py`, префікс `/orders`)\n- `GET /orders`: список із пагінацією (`OrderPage",
+ "num_turns": 2,
+ "duration_ms": 6194,
+ "cost_usd": 0.053061000000000004,
+ "input_tokens": 68119,
+ "output_tokens": 565
+}

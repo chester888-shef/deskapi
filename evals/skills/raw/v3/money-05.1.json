@@ -1,0 +1,29 @@
+{
+ "id": "money-05",
+ "repeat": 1,
+ "iteration": "v3",
+ "description_hash": "55711e4c2f33",
+ "options": [],
+ "started_at": "2026-12-09T16:14:59+00:00",
+ "skills_fired": [
+  "deskapi-money"
+ ],
+ "tools_used": [
+  "Skill",
+  "Read",
+  "Read",
+  "Grep",
+  "Glob",
+  "Read",
+  "Grep"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Я не можу порахувати ПДВ по реальних замовленнях: у репозиторії немає даних про них. Замовлення лежать у PostgreSQL, який запускається через Docker, а бази чи дампа в проєкті я не знайшов. Тому я не в",
+ "num_turns": 9,
+ "duration_ms": 14405,
+ "cost_usd": 0.0960749,
+ "input_tokens": 181490,
+ "output_tokens": 1507
+}

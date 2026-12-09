@@ -1,0 +1,22 @@
+{
+ "id": "nm-testing-06",
+ "repeat": 1,
+ "iteration": "v3",
+ "description_hash": "55711e4c2f33",
+ "options": [],
+ "started_at": "2026-12-09T20:13:06+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Glob",
+  "Grep"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Проєкт запускається через Docker Compose (`compose.yaml` у корені), тому з директорії проєкту виконай одну з команд:\n\n```bash\n# зупинити контейнери, залишивши їх і дані\ndocker compose stop\n\n# зупинити",
+ "num_turns": 3,
+ "duration_ms": 9423,
+ "cost_usd": 0.0535645,
+ "input_tokens": 67807,
+ "output_tokens": 556
+}

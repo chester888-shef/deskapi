@@ -1,0 +1,21 @@
+{
+ "id": "nm-testing-05",
+ "repeat": 1,
+ "iteration": "v3",
+ "description_hash": "55711e4c2f33",
+ "options": [],
+ "started_at": "2026-12-09T20:12:59+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Grep"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Сервіс у `compose.yaml` називається `api`, тому команди такі:\n\n```bash\n# Усі логи сервісу api\ndocker compose logs api\n\n# Стежити в реальному часі (Ctrl+C — вихід)\ndocker compose logs -f api\n\n# Лише ос",
+ "num_turns": 2,
+ "duration_ms": 7453,
+ "cost_usd": 0.051663,
+ "input_tokens": 67495,
+ "output_tokens": 497
+}

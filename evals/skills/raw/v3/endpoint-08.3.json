@@ -1,0 +1,28 @@
+{
+ "id": "endpoint-08",
+ "repeat": 3,
+ "iteration": "v3",
+ "description_hash": "55711e4c2f33",
+ "options": [],
+ "started_at": "2026-12-09T20:07:35+00:00",
+ "skills_fired": [
+  "deskapi-new-endpoint"
+ ],
+ "tools_used": [
+  "Skill",
+  "Grep",
+  "Read",
+  "Read",
+  "Grep",
+  "Grep"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Фільтр за статусом у списку резервацій уже є, тож я нічого не змінював. Він у `app/routers/reservations.py:14-29`, це `GET /reservations?status=...`.\n\n- **Значення:** `active`, `expired`, `confirmed`,",
+ "num_turns": 8,
+ "duration_ms": 11400,
+ "cost_usd": 0.0729897,
+ "input_tokens": 139094,
+ "output_tokens": 1210
+}

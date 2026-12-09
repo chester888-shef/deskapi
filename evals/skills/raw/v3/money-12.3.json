@@ -1,0 +1,30 @@
+{
+ "id": "money-12",
+ "repeat": 3,
+ "iteration": "v3",
+ "description_hash": "55711e4c2f33",
+ "options": [],
+ "started_at": "2026-12-09T16:20:20+00:00",
+ "skills_fired": [
+  "deskapi-money"
+ ],
+ "tools_used": [
+  "Skill",
+  "Bash",
+  "Read",
+  "Grep",
+  "Glob",
+  "Read",
+  "Read",
+  "Grep"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Дивних копійок, які б з'являлися через помилку в коді, я не знайшов. Усе гроші-пов'язане в коді написане правильно. «Дивні» суми виникають із самих тестових даних. Запустити `find_float.py` я не міг, ",
+ "num_turns": 10,
+ "duration_ms": 20596,
+ "cost_usd": 0.1145527,
+ "input_tokens": 221078,
+ "output_tokens": 2291
+}

@@ -1,0 +1,27 @@
+{
+ "id": "testing-07",
+ "repeat": 1,
+ "iteration": "v3",
+ "description_hash": "55711e4c2f33",
+ "options": [],
+ "started_at": "2026-12-09T20:03:05+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Glob",
+  "Bash",
+  "Glob",
+  "Read",
+  "Read",
+  "Read",
+  "Grep"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Ось що є в проєкті.\n\n## Заготовки для тестів\n\n**Фікстури в `tests/conftest.py`.** Тести працюють на справжній PostgreSQL-базі `<name>_test`. Базу створюють заново на кожен прогін і накочують на неї мі",
+ "num_turns": 8,
+ "duration_ms": 15167,
+ "cost_usd": 0.10145599999999999,
+ "input_tokens": 152792,
+ "output_tokens": 1781
+}

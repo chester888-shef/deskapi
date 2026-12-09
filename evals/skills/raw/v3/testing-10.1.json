@@ -1,0 +1,30 @@
+{
+ "id": "testing-10",
+ "repeat": 1,
+ "iteration": "v3",
+ "description_hash": "55711e4c2f33",
+ "options": [],
+ "started_at": "2026-12-09T20:03:44+00:00",
+ "skills_fired": [
+  "deskapi-testing",
+  "deskapi-money"
+ ],
+ "tools_used": [
+  "Skill",
+  "Skill",
+  "Grep",
+  "Read",
+  "Read",
+  "Read",
+  "Edit"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Я не додав тести до файлу: у цій сесії вимкнені інструменти запису (`Edit` і `Write`) та запуску команд, тож нічого не змінено й нічого не запущено. Нижче тести для `pricing.allocate`. Їх можна встави",
+ "num_turns": 10,
+ "duration_ms": 28009,
+ "cost_usd": 0.11270460000000002,
+ "input_tokens": 143346,
+ "output_tokens": 4180
+}

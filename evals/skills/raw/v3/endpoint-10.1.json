@@ -1,0 +1,23 @@
+{
+ "id": "endpoint-10",
+ "repeat": 1,
+ "iteration": "v3",
+ "description_hash": "55711e4c2f33",
+ "options": [],
+ "started_at": "2026-12-09T20:07:47+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Grep",
+  "Read",
+  "Read"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Окремої таблиці клієнтів у схемі немає. Клієнт ідентифікується через `orders.customer_email`, тому групую за ним.\n\n**SQL (PostgreSQL):**\n\n```sql\nSELECT\n    lower(customer_email)              AS custom",
+ "num_turns": 4,
+ "duration_ms": 11902,
+ "cost_usd": 0.0809484,
+ "input_tokens": 106053,
+ "output_tokens": 1363
+}
