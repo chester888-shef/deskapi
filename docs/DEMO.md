@@ -18,7 +18,7 @@
 ## Живі кроки, які варто показати (по черзі)
 1. `python3 scripts/onboard.py`, потім `claude plugin list --json` (плагін `deskapi-toolkit`, enabled).
 2. У `claude`: `/skills` (5 з префіксом `deskapi-toolkit:`) і `/agents` (2 ревʼюери).
-3. Запит: «Додай відсоткову знижку в розрахунок» і спостерігати, що спрацьовує `deskapi-money`.
+3. Замість живого виклику skill: відкрити `evals/skills/report-v3.md` і показати recall за skills (87–100%). Живий запит у репетиції не підтвердив виклик `Skill`, тому його не показуємо (див. «Чого немає»).
 4. Спроба `rm -rf` (від агента) блокується hook-ом: показати текст пояснення.
 5. Запит до ревʼювера: `Use the deskapi-toolkit:security-reviewer subagent to review <файл>`.
 6. Відкрити `docs/connectors-swagger.png` (Playwright) замість живого прогону, якщо часу мало.
@@ -34,7 +34,7 @@
 | MCP: опис 8 tools 2076 → 1804 токенів (оцінка символи/4, ±30%) | `deskapi-mcp/docs/response-sizes-analysis.md` |
 | Quality eval: чеклист з/без skill: migrations 92/78%, money 93/98%, new-endpoint 98/98%, testing 96/91%; вартість +13% | `evals/skills/quality/report.md` |
 | Сценарій ISSUE-1: 37 ходів, 133 с, $0.43, 1.17 млн токенів кешу | `docs/connectors.md` |
-| Тести: 237 passed (233 у `master` і 4 нових у гілці виправлення) | `docker compose run --rm -T test` |
+| Тести: 241 passed, 1 skipped на `master` (з виправленням ISSUE-1) | `docker compose run --rm -T test` |
 
 ## Чого немає (скажіть самі, до того як спитають)
 - **Quality eval зроблено, і він скромний:** 72 прогони, skills **не покращили коректність помітно**
