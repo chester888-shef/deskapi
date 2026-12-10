@@ -24,10 +24,10 @@ FAKE_PATH = "/Us" + "ers/alice/project/app.py"
         f"token = '{FAKE_GITHUB}'",
         f"aws = {FAKE_AWS}",
         FAKE_KEY,
-        "password = 'hunter2hunter2'",
-        "API_KEY: s3cr3tvalue99",
-        "url = postgresql://deskapi:realpass1@db:5432/deskapi",
-        "Authorization: Bearer abcdefghij1234567890abcdef",
+        "password = 'hunter2hunter2'",  # secrets: ok
+        "API_KEY: s3cr3tvalue99",  # secrets: ok
+        "url = postgresql://deskapi:realpass1@db:5432/deskapi",  # secrets: ok
+        "Authorization: Bearer abcdefghij1234567890abcdef",  # secrets: ok
         f"path = '{FAKE_PATH}'",
     ],
 )
