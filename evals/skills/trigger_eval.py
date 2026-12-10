@@ -26,7 +26,13 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-SKILLS = ["deskapi-money", "deskapi-migrations", "deskapi-testing", "deskapi-new-endpoint"]
+SKILLS = [
+    "deskapi-money",
+    "deskapi-migrations",
+    "deskapi-testing",
+    "deskapi-new-endpoint",
+    "deskapi-secrets",
+]
 # Query text is sent as is: any hint such as "only explain" makes the agent skip tools and skills.
 # Nothing can change because editing and shell tools are denied below.
 DENIED_TOOLS = "Edit Write NotebookEdit Bash mcp__*"
@@ -223,7 +229,7 @@ def command_run(args) -> int:
                 continue
             todo.append((query, repeat))
     if args.only:
-        todo = [t for t in todo if t[0]["id"].startswith(args.only)]
+        todo = [t for t in todo if t[0]["id"].startswith(tuple(args.only.split(",")))]
     if args.ids_from:
         wrong = wrong_query_ids(args.ids_from, queries)
         todo = [t for t in todo if t[0]["id"] in wrong]
@@ -330,6 +336,10 @@ def command_report(args) -> int:
     queries = load_queries()
     directory = HERE / "raw" / args.iteration
     records = [json.loads(p.read_text()) for p in sorted(directory.glob("*.json"))]
+    if args.only:  # comma-separated id prefixes: judge only a subset of the queries
+        prefixes = tuple(args.only.split(","))
+        queries = {k: v for k, v in queries.items() if k.startswith(prefixes)}
+        records = [r for r in records if r["id"] in queries]
     good = [r for r in records if "error" not in r]
     if not good:
         print("no finished runs", file=sys.stderr)
@@ -415,6 +425,7 @@ def main(argv: list[str]) -> int:
     report = sub.add_parser("report")
     report.add_argument("--iteration", required=True)
     report.add_argument("--repeats", type=int, default=3)
+    report.add_argument("--only", help="comma-separated query id prefixes to include")
     args = parser.parse_args(argv)
     commands = {
         "run": command_run,
