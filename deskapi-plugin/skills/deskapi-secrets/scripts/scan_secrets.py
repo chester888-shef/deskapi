@@ -5,10 +5,12 @@ Usage:
   scan_secrets.py --git          scan files tracked by git, staged files, and new untracked files
   scan_secrets.py PATH [PATH..]  scan files and directories
 
+Files ending in .gz are unpacked and scanned too, for known key formats and machine paths only.
 A line with the comment "secrets: ok" is skipped (for fake values in tests and docs).
 Found values are never printed, only the file, the line and the kind of problem.
 """
 
+import gzip
 import re
 import subprocess
 import sys
@@ -16,6 +18,7 @@ from pathlib import Path
 
 SKIP_DIRS = {".git", ".venv", "__pycache__", ".pytest_cache", ".ruff_cache", "node_modules"}
 MAX_BYTES = 2_000_000
+MAX_GZ_BYTES = 50_000_000  # size after unpacking: saved agent logs are .jsonl.gz
 SUPPRESS = "secrets: ok"
 
 # Patterns are assembled from parts so this file does not match its own rules.
@@ -54,7 +57,7 @@ def _looks_like_value(value: str) -> bool:
     return any(c.isdigit() for c in value) and any(c.isalpha() for c in value)
 
 
-def check_text(text: str) -> list[tuple[int, str]]:
+def check_text(text: str, heuristics: bool = True) -> list[tuple[int, str]]:
     problems = set()
     for number, line in enumerate(text.splitlines(), 1):
         if SUPPRESS in line:
@@ -62,6 +65,8 @@ def check_text(text: str) -> list[tuple[int, str]]:
         for kind, pattern in PATTERNS:
             if pattern.search(line):
                 problems.add((number, kind))
+        if not heuristics:
+            continue
         match = SECRET_ASSIGNMENT.search(line)
         if match and _looks_like_value(match.group(1)):
             problems.add((number, "hard-coded secret value"))
@@ -84,11 +89,20 @@ def check_file(path: Path) -> list[tuple[int, str]]:
         problems.append((0, reason))
     if path.stat().st_size > MAX_BYTES:
         return problems
+    packed_log = path.suffix == ".gz"
     try:
-        text = path.read_text(encoding="utf-8")
-    except (UnicodeDecodeError, OSError):
+        if packed_log:  # look inside: a log can hold paths that the packed bytes hide
+            with gzip.open(path, "rb") as packed:
+                data = packed.read(MAX_GZ_BYTES + 1)
+            if len(data) > MAX_GZ_BYTES:
+                return problems
+            text = data.decode("utf-8", errors="replace")
+        else:
+            text = path.read_text(encoding="utf-8")
+    except (UnicodeDecodeError, OSError, EOFError):
         return problems
-    return problems + check_text(text)
+    # Saved agent logs are prose and code samples: the name=value guess only produces noise there.
+    return problems + check_text(text, heuristics=not packed_log)
 
 
 def git_files() -> list[Path]:

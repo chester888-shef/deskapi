@@ -103,3 +103,31 @@ def test_git_mode_finds_untracked_file_but_respects_gitignore(tmp_path):
 def test_usage_and_missing_path():
     assert run().returncode == 2
     assert run("does-not-exist").returncode == 2
+
+
+def test_looks_inside_gzip_files(tmp_path):
+    import gzip
+
+    bad = tmp_path / "bad.jsonl.gz"
+    bad.write_bytes(gzip.compress(f'{{"cwd": "{FAKE_PATH}"}}\n'.encode()))
+    good = tmp_path / "good.jsonl.gz"
+    good.write_bytes(gzip.compress(b'{"cwd": "<repo>"}\n'))
+    broken = tmp_path / "broken.gz"
+    broken.write_bytes(b"not gzip at all")
+    found = run(str(bad))
+    assert found.returncode == 1 and "machine-specific path" in found.stdout
+    assert FAKE_PATH not in found.stdout
+    assert run(str(good)).returncode == 0
+    assert run(str(broken)).returncode == 0  # unreadable file is skipped, not a crash
+
+
+def test_gzip_logs_skip_the_name_value_guess_but_keep_key_formats(tmp_path):
+    import gzip
+
+    prose = tmp_path / "prose.jsonl.gz"
+    prose.write_bytes(gzip.compress(b'{"text": "the password is a1b2c3d4e5f6g7 in the example"}\n'))
+    token = tmp_path / "token.jsonl.gz"
+    token.write_bytes(gzip.compress(f'{{"text": "{FAKE_GITHUB}"}}\n'.encode()))
+    assert run(str(prose)).returncode == 0
+    found = run(str(token))
+    assert found.returncode == 1 and "GitHub token" in found.stdout
