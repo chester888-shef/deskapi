@@ -12,7 +12,7 @@
       "args": [
         "-y", "@playwright/mcp@0.0.86",
         "--isolated", "--headless",
-        "--allowed-origins", "http://localhost:8010;http://127.0.0.1:8010"
+        "--allowed-origins", "http://localhost:8010;http://127.0.0.1:8010;https://cdn.jsdelivr.net"
       ]
     },
     "filesystem": {
