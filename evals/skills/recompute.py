@@ -12,7 +12,13 @@ import json
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SKILLS = ["deskapi-money", "deskapi-migrations", "deskapi-testing", "deskapi-new-endpoint"]
+SKILLS = [
+    "deskapi-money",
+    "deskapi-migrations",
+    "deskapi-testing",
+    "deskapi-new-endpoint",
+    "deskapi-secrets",
+]
 
 
 def streamed_skills(path: str) -> set[str]:
@@ -29,7 +35,7 @@ def streamed_skills(path: str) -> set[str]:
 
 def main() -> None:
     queries = {q["id"]: q for q in json.loads((HERE / "queries.json").read_text())["queries"]}
-    for iteration in ("v1", "v2", "v3"):
+    for iteration in ("v1", "v2", "v3", "v4-secrets"):
         files = sorted(glob.glob(str(HERE / "raw" / iteration / "*.json")))
         records = [json.loads(Path(f).read_text()) for f in files]
         mismatches = sum(
@@ -50,6 +56,8 @@ def main() -> None:
                 tp += expected and fired
                 fn += expected and not fired
                 fp += fired and not expected
+            if tp + fn == 0:
+                continue  # this iteration did not ask about this skill
             print(
                 f"   {skill:22} recall {100 * tp / (tp + fn):3.0f}%  "
                 f"precision {100 * tp / (tp + fp):3.0f}%  (tp {tp}, fn {fn}, fp {fp})"
