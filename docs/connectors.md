@@ -68,7 +68,7 @@ not a security boundary"). Сильніша гарантія була б у ме
 # Наскрізний сценарій: ISSUE-1 (2026-12-10)
 
 Транскрипт: [scenario-transcript.md](scenario-transcript.md). Виправлення лежить у гілці
-`fix/audit-refused-refunds` (коміт `4d92f56`, без push і без злиття в `master`).
+`fix/audit-refused-refunds` (коміт `ecd87a7`, без push і без злиття в `master`).
 
 Агент (модель Sonnet, `claude -p`, роль `support`) пройшов тікет за 37 ходів, 133 с, **$0.43**:
 
