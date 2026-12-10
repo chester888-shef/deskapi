@@ -31,7 +31,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 WORKTREE = REPO.parent / "qeval-wt"  # must be under a path Docker can mount
-PLUGINS = Path("<tmp>")
+# generated per run, outside the repo; override with QEVAL_PLUGINS
+PLUGINS = Path(os.environ.get("QEVAL_PLUGINS", REPO.parent / "qeval-plugins"))
 RESULTS = HERE / "results"
 TASKS = json.loads((HERE / "tasks.json").read_text())
 SCRIPTS = REPO / "deskapi-plugin" / "skills"
