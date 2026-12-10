@@ -1,0 +1,44 @@
+{
+ "task": "migr-1",
+ "skill": "deskapi-migrations",
+ "arm": "without",
+ "rep": 1,
+ "seconds": 28,
+ "timed_out": false,
+ "skills_fired": [],
+ "tools": {
+  "Bash": 6,
+  "Write": 1,
+  "Edit": 2
+ },
+ "skills_available": [],
+ "cost_usd": 0.11620350000000002,
+ "turns": 10,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 16,
+ "output_tokens": 2437,
+ "cache_read": 246630,
+ "cache_write": 16750,
+ "final": "I added the `priority` column to orders with a migration and updated the model. The full test suite passes (22 passed). The tests run the migrations on a fresh database, so the new one was applied there. I haven't tried it against a table of production size, and I didn't commit anything.\n\n- **Migration:** `migrations/versions/0002_add_orders_priority.py` adds `priority` as an integer, not null, with a server default of 0. It also has a matching downgrade.\n- **Model:** `app/models.py` now has `Order.priority` with the same default of 0.\n\n**Staying available on 50M rows:** On PostgreSQL 11 and later, adding a not-null column with a fixed default only changes metadata. It doesn't rewrite the table or backfill the existing rows. The `db` service is `postgres:16-alpine`, so that applies here. The migration takes a brief exclusive lock on `orders`, and if a long transaction is holding the table, the migration would wait and queries behind it would back up. To avoid that, the migration sets `lock_timeout` to 5 seconds. If it can't get the lock in that time it fails without changing anything, and you can just rerun it.",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "hidden": true,
+  "migration": true
+ },
+ "notes": {
+  "suite": "22 passed, 1 warning in 0.77s",
+  "new_tests": "0 new tests",
+  "hidden": "1 passed, 1 warning in 0.15s",
+  "migration": "checked 1 files, warnings: 0"
+ },
+ "new_tests": [],
+ "files": [
+  "app/models.py",
+  "migrations/versions/0002_add_orders_priority.py"
+ ],
+ "regraded": [
+  "new_tests removed: task did not ask for tests"
+ ]
+}

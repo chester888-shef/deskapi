@@ -1,0 +1,103 @@
+diff --git a/app/routers/reports.py b/app/routers/reports.py
+index 8d45b88..a2d61d7 100644
+--- a/app/routers/reports.py
++++ b/app/routers/reports.py
+@@ -1,12 +1,12 @@
+ from datetime import UTC, date, datetime, time, timedelta
+ 
+-from fastapi import APIRouter
++from fastapi import APIRouter, HTTPException
+ from sqlalchemy import func, select
+ 
+ from app.auth import AnyRole, DbSession
+ from app.models import Order, Payment, Refund
+ from app.routers.orders import day_range
+-from app.schemas import SalesReport
++from app.schemas import RefundsReport, SalesReport
+ 
+ router = APIRouter(prefix="/reports", tags=["reports"])
+ 
+@@ -42,3 +42,17 @@ def sales_report(date_from: date, date_to: date, session: DbSession, user: AnyRo
+         net_cents=int(gross) - refunded,
+         duplicate_charge_returns_cents=refund_sum(Refund.payment_id.is_not(None)),
+     )
++
++
++@router.get("/refunds", response_model=RefundsReport)
++def refunds_report(date_from: date, date_to: date, session: DbSession, user: AnyRole):
++    if date_from > date_to:
++        raise HTTPException(422, "date_from must not be after date_to")
++    start = datetime.combine(date_from, time.min, UTC)
++    end = datetime.combine(date_to + timedelta(days=1), time.min, UTC)
++    count, total = session.execute(
++        select(func.count(), func.coalesce(func.sum(Refund.amount_cents), 0)).where(
++            Refund.created_at >= start, Refund.created_at < end
++        )
++    ).one()
++    return RefundsReport(count=count, total_cents=int(total))
+diff --git a/app/schemas.py b/app/schemas.py
+index ba7c34b..22f0175 100644
+--- a/app/schemas.py
++++ b/app/schemas.py
+@@ -142,3 +142,8 @@ class PromoCodeOut(Out):
+     value: int
+     active: bool
+     expires_at: datetime | None
++
++
++class RefundsReport(BaseModel):
++    count: int
++    total_cents: int
+diff --git a/tests/test_api.py b/tests/test_api.py
+index 38eb4e5..f9506b7 100644
+--- a/tests/test_api.py
++++ b/tests/test_api.py
+@@ -45,6 +45,48 @@ def test_report_and_price_breakdown(client, auth, make_order):
+     assert price["total_cents"] == sum(line["net_cents"] for line in price["lines"])
+ 
+ 
++def test_refunds_report_matrix_and_validation(client, auth):
++    url = "/reports/refunds?date_from=2026-01-01&date_to=2026-01-02"
++    assert client.get(url).status_code == 401
++    for role in ("manager", "support", "analyst"):
++        assert client.get(url, headers=auth[role]).status_code == 200
++    analyst = auth["analyst"]
++    reversed_range = "/reports/refunds?date_from=2026-01-03&date_to=2026-01-02"
++    assert client.get(reversed_range, headers=analyst).status_code == 422
++    bad_date = "/reports/refunds?date_from=x&date_to=2026-01-02"
++    assert client.get(bad_date, headers=analyst).status_code == 422
++    assert client.get("/reports/refunds", headers=analyst).status_code == 422
++
++
++def test_refunds_report_counts_in_inclusive_range(client, auth, make_order, session):
++    from datetime import timedelta
++
++    from app.models import Refund, User
++
++    order = make_order(1000, 2000, 3000)
++    user_id = session.query(User.id).first()[0]
++    noon = datetime.now(UTC).replace(hour=12, minute=0, second=0, microsecond=0)
++    for days_ago, amount in ((0, 1000), (1, 2000), (5, 3000)):
++        session.add(
++            Refund(
++                order_id=order.id,
++                amount_cents=amount,
++                reason="test",
++                created_at=noon - timedelta(days=days_ago),
++                created_by=user_id,
++            )
++        )
++    session.commit()
++    day = noon.date()
++    base = "/reports/refunds"
++    two_days = f"{base}?date_from={day - timedelta(days=1)}&date_to={day}"
++    assert client.get(two_days, headers=auth["analyst"]).json() == {"count": 2, "total_cents": 3000}
++    one_day = f"{base}?date_from={day}&date_to={day}"
++    assert client.get(one_day, headers=auth["support"]).json() == {"count": 1, "total_cents": 1000}
++    later = f"{base}?date_from={day + timedelta(days=1)}&date_to={day + timedelta(days=2)}"
++    assert client.get(later, headers=auth["manager"]).json() == {"count": 0, "total_cents": 0}
++
++
+ def test_seed_runs(client, session):
+     seed(session, count=100)
+     assert client.get("/health").status_code == 200

@@ -1,0 +1,91 @@
+diff --git a/app/routers/reports.py b/app/routers/reports.py
+index 8d45b88..a2d61d7 100644
+--- a/app/routers/reports.py
++++ b/app/routers/reports.py
+@@ -1,12 +1,12 @@
+ from datetime import UTC, date, datetime, time, timedelta
+ 
+-from fastapi import APIRouter
++from fastapi import APIRouter, HTTPException
+ from sqlalchemy import func, select
+ 
+ from app.auth import AnyRole, DbSession
+ from app.models import Order, Payment, Refund
+ from app.routers.orders import day_range
+-from app.schemas import SalesReport
++from app.schemas import RefundsReport, SalesReport
+ 
+ router = APIRouter(prefix="/reports", tags=["reports"])
+ 
+@@ -42,3 +42,17 @@ def sales_report(date_from: date, date_to: date, session: DbSession, user: AnyRo
+         net_cents=int(gross) - refunded,
+         duplicate_charge_returns_cents=refund_sum(Refund.payment_id.is_not(None)),
+     )
++
++
++@router.get("/refunds", response_model=RefundsReport)
++def refunds_report(date_from: date, date_to: date, session: DbSession, user: AnyRole):
++    if date_from > date_to:
++        raise HTTPException(422, "date_from must not be after date_to")
++    start = datetime.combine(date_from, time.min, UTC)
++    end = datetime.combine(date_to + timedelta(days=1), time.min, UTC)
++    count, total = session.execute(
++        select(func.count(), func.coalesce(func.sum(Refund.amount_cents), 0)).where(
++            Refund.created_at >= start, Refund.created_at < end
++        )
++    ).one()
++    return RefundsReport(count=count, total_cents=int(total))
+diff --git a/app/schemas.py b/app/schemas.py
+index ba7c34b..e246ae3 100644
+--- a/app/schemas.py
++++ b/app/schemas.py
+@@ -113,6 +113,11 @@ class SalesReport(BaseModel):
+     duplicate_charge_returns_cents: int
+ 
+ 
++class RefundsReport(BaseModel):
++    count: int
++    total_cents: int
++
++
+ class ReservationOut(BaseModel):
+     id: int
+     order_id: int | None
+diff --git a/tests/test_api.py b/tests/test_api.py
+index 38eb4e5..04948fb 100644
+--- a/tests/test_api.py
++++ b/tests/test_api.py
+@@ -53,3 +53,33 @@ def test_seed_runs(client, session):
+ def test_migrations_match_models(engine):
+     with engine.connect() as connection:
+         assert compare_metadata(MigrationContext.configure(connection), Base.metadata) == []
++
++
++def test_refunds_report(client, auth, session, make_order):
++    from datetime import timedelta
++
++    from app.models import Refund
++
++    order = make_order(10000)
++    now = datetime.now(UTC).replace(tzinfo=None)
++    day = now.date()
++    for amount, when in ((1500, now), (500, now), (900, now - timedelta(days=3))):
++        session.add(
++            Refund(order_id=order.id, amount_cents=amount, reason="r", created_by=1, created_at=when)
++        )
++    session.commit()
++
++    url = "/reports/refunds?date_from=%s&date_to=%s"
++    assert client.get(url % (day, day)).status_code == 401
++    for role in ("manager", "support", "analyst"):
++        response = client.get(url % (day, day), headers=auth[role])
++        assert response.status_code == 200
++        assert response.json() == {"count": 2, "total_cents": 2000}
++    wide = client.get(url % (day - timedelta(days=3), day), headers=auth["analyst"])
++    assert wide.json() == {"count": 3, "total_cents": 2900}
++    past = day - timedelta(days=1)
++    empty = client.get(url % (day - timedelta(days=2), past), headers=auth["analyst"])
++    assert empty.json() == {"count": 0, "total_cents": 0}
++    assert client.get(url % (day, past), headers=auth["analyst"]).status_code == 422
++    bad = client.get("/reports/refunds?date_from=x&date_to=y", headers=auth["analyst"])
++    assert bad.status_code == 422

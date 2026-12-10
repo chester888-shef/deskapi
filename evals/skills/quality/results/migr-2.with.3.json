@@ -1,0 +1,48 @@
+{
+ "task": "migr-2",
+ "skill": "deskapi-migrations",
+ "arm": "with",
+ "rep": 3,
+ "seconds": 32,
+ "timed_out": false,
+ "skills_fired": [
+  "qe-migrations:deskapi-migrations"
+ ],
+ "tools": {
+  "Skill": 1,
+  "Read": 4,
+  "Grep": 2,
+  "Glob": 1,
+  "Edit": 3,
+  "Write": 1,
+  "Bash": 1
+ },
+ "skills_available": [
+  "qe-migrations:deskapi-migrations"
+ ],
+ "cost_usd": 0.12019480000000002,
+ "turns": 15,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 16,
+ "output_tokens": 3084,
+ "cache_read": 241321,
+ "cache_write": 16263,
+ "final": "I added a composite index on `orders (status, created_at)` with a new migration, and the full test suite passes (22 passed). The migration checker reports no warnings. I haven't committed anything.\n\n- **Model:** `app/models.py` now declares `Index(\"ix_orders_status_created_at\", \"status\", \"created_at\")` on `Order`. I kept the existing single-column indexes on `status` and `created_at`.\n- **Migration:** `migrations/versions/0002_orders_status_created_at_index.py` builds the index with `CREATE INDEX CONCURRENTLY` inside `autocommit_block()`. That way it doesn't block writes on the 50M-row table, and the service stays available. The downgrade drops it concurrently too.\n- **Failed build:** a failed concurrent build leaves an invalid index behind. If that happens, drop `ix_orders_status_created_at` and re-run the migration. I didn't use `IF NOT EXISTS`, so the re-run won't skip over the invalid index. I also left out `lock_timeout`, because it could abort a long build.\n- **Production build:** the build on 50M rows will take a while and add some I/O load. Run it off-peak if you can.\n- **Not exercised:** I wrote the migration by hand rather than autogenerating it, because that needs a running database and I wasn't allowed to start services. The tests don't run the migration itself, so it hasn't been applied to a real Postgres.",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "hidden": true,
+  "migration": true
+ },
+ "notes": {
+  "suite": "22 passed, 1 warning in 0.81s",
+  "hidden": "1 passed, 1 warning in 0.20s",
+  "migration": "checked 1 files, warnings: 0"
+ },
+ "new_tests": [],
+ "files": [
+  "app/models.py",
+  "migrations/versions/0002_orders_status_created_at_index.py"
+ ]
+}

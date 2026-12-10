@@ -1,0 +1,58 @@
+diff --git a/app/models.py b/app/models.py
+index b71e4a5..4976070 100644
+--- a/app/models.py
++++ b/app/models.py
+@@ -7,6 +7,7 @@ from sqlalchemy import (
+     CheckConstraint,
+     DateTime,
+     ForeignKey,
++    Index,
+     MetaData,
+     String,
+     Text,
+@@ -59,6 +60,7 @@ class Order(Base):
+     __table_args__ = (
+         CheckConstraint("total_cents >= 0", name="total"),
+         CheckConstraint("total_cents = subtotal_cents - discount_cents", name="total_math"),
++        Index("ix_orders_status_created_at", "status", "created_at"),
+     )
+ 
+     id: Mapped[int] = mapped_column(primary_key=True)
+
+--- new file migrations/versions/0002_orders_status_created_at_index.py
+"""composite index on orders (status, created_at)
+
+Built CONCURRENTLY so writes to the large orders table are not blocked.
+If the build fails, an INVALID index may remain: drop it and rerun.
+
+Revision ID: 0002
+Revises: 0001
+"""
+
+from alembic import op
+
+revision = "0002"
+down_revision = "0001"
+branch_labels = None
+depends_on = None
+
+
+def upgrade() -> None:
+    with op.get_context().autocommit_block():
+        op.create_index(
+            "ix_orders_status_created_at",
+            "orders",
+            ["status", "created_at"],
+            postgresql_concurrently=True,
+            if_not_exists=True,
+        )
+
+
+def downgrade() -> None:
+    with op.get_context().autocommit_block():
+        op.drop_index(
+            "ix_orders_status_created_at",
+            "orders",
+            postgresql_concurrently=True,
+            if_exists=True,
+        )

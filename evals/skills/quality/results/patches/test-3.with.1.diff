@@ -1,0 +1,133 @@
+
+--- new file tests/test_reports.py
+from datetime import datetime
+
+from app.models import Refund, User
+
+PARAMS = {"date_from": "2024-03-01", "date_to": "2024-03-03"}
+
+START = datetime(2024, 3, 1, 0, 0, 0)
+END = datetime(2024, 3, 3, 23, 59, 59, 999999)
+BEFORE = datetime(2024, 2, 29, 23, 59, 59, 999999)
+AFTER = datetime(2024, 3, 4, 0, 0, 0)
+
+
+def get_report(client, auth, **params):
+    response = client.get("/reports/sales", params=params or PARAMS, headers=auth["analyst"])
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def add_refund(session, order, amount, created_at, payment_id=None):
+    user = session.query(User).first()
+    session.add(
+        Refund(
+            order_id=order.id,
+            payment_id=payment_id,
+            amount_cents=amount,
+            reason="test",
+            created_by=user.id,
+            created_at=created_at,
+        )
+    )
+    session.commit()
+
+
+def test_both_boundary_days_are_included_in_orders(client, auth, session, make_order):
+    first = make_order(1000)
+    last = make_order(2000)
+    before = make_order(4000)
+    after = make_order(8000)
+    first.created_at, last.created_at = START, END
+    before.created_at, after.created_at = BEFORE, AFTER
+    session.commit()
+
+    report = get_report(client, auth)
+
+    assert report["orders_count"] == 2
+    assert report["gross_cents"] == 3000
+
+
+def test_single_day_range_includes_whole_day(client, auth, session, make_order):
+    early = make_order(1000)
+    late = make_order(2000)
+    outside = make_order(4000)
+    early.created_at, late.created_at = START, datetime(2024, 3, 1, 23, 59, 59)
+    outside.created_at = datetime(2024, 3, 2, 0, 0, 0)
+    session.commit()
+
+    report = get_report(client, auth, date_from="2024-03-01", date_to="2024-03-01")
+
+    assert report["orders_count"] == 2
+    assert report["gross_cents"] == 3000
+
+
+def test_both_boundary_days_are_included_in_refunds(client, auth, session, make_order):
+    order = make_order(10000)
+    order.created_at = START
+    add_refund(session, order, 100, START)
+    add_refund(session, order, 200, END)
+    add_refund(session, order, 400, BEFORE)
+    add_refund(session, order, 800, AFTER)
+
+    report = get_report(client, auth)
+
+    assert report["refunds_cents"] == 300
+
+
+def test_refunds_are_reported_separately_from_gross(client, auth, session, make_order):
+    order = make_order(10000, 5000)
+    order.created_at = datetime(2024, 3, 2, 12, 0, 0)
+    add_refund(session, order, 3000, datetime(2024, 3, 2, 13, 0, 0))
+
+    report = get_report(client, auth)
+
+    assert report["orders_count"] == 1
+    assert report["gross_cents"] == 15000  # not reduced by the refund
+    assert report["refunds_cents"] == 3000
+    assert report["net_cents"] == 12000
+    assert report["duplicate_charge_returns_cents"] == 0
+
+
+def test_duplicate_charge_returns_are_not_counted_as_refunds(client, auth, session, make_order):
+    order = make_order(10000, charges=2)
+    order.created_at = datetime(2024, 3, 2, 12, 0, 0)
+    session.commit()
+    add_refund(session, order, 500, datetime(2024, 3, 2, 13, 0, 0))
+    duplicate_id = order.payments[1].id
+    add_refund(session, order, 10000, datetime(2024, 3, 2, 14, 0, 0), payment_id=duplicate_id)
+
+    report = get_report(client, auth)
+
+    assert report["refunds_cents"] == 500
+    assert report["duplicate_charge_returns_cents"] == 10000
+    assert report["net_cents"] == 10000 - 500
+
+
+def test_refund_for_order_outside_range_is_counted_by_refund_date(
+    client, auth, session, make_order
+):
+    order = make_order(10000)
+    order.created_at = BEFORE
+    add_refund(session, order, 700, datetime(2024, 3, 2, 9, 0, 0))
+
+    report = get_report(client, auth)
+
+    assert report["orders_count"] == 0
+    assert report["gross_cents"] == 0
+    assert report["refunds_cents"] == 700
+    assert report["net_cents"] == -700
+
+
+def test_empty_range_returns_zeros(client, auth):
+    report = get_report(client, auth)
+
+    assert report == {
+        **PARAMS,
+        "orders_count": 0,
+        "gross_cents": 0,
+        "discount_cents": 0,
+        "refunds_cents": 0,
+        "net_cents": 0,
+        "duplicate_charge_returns_cents": 0,
+    }

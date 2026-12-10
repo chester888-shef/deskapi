@@ -177,6 +177,7 @@ def run_one(
     command = [
         "claude", "-p", query["text"],
         "--allowedTools", "Skill,Read",
+        "--setting-sources", "project",  # a locally enabled copy of the plugin must not load twice
         "--plugin-dir", str(ROOT / "deskapi-plugin"),
         "--disallowedTools", DENIED_TOOLS,
         "--strict-mcp-config", "--mcp-config", NO_MCP,

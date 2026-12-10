@@ -1,0 +1,49 @@
+{
+ "task": "endp-3",
+ "skill": "deskapi-new-endpoint",
+ "arm": "without",
+ "rep": 3,
+ "seconds": 32,
+ "timed_out": false,
+ "skills_fired": [],
+ "tools": {
+  "Glob": 1,
+  "Bash": 5,
+  "Read": 3,
+  "Edit": 1
+ },
+ "skills_available": [],
+ "cost_usd": 0.12950630000000002,
+ "turns": 11,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 16,
+ "output_tokens": 2682,
+ "cache_read": 258869,
+ "cache_write": 19156,
+ "final": "`POST /orders/{order_id}/mark-shipped` is in, and the full suite passes (29 tests via `docker compose run --rm -T test`). Nothing is committed.\n\n- **Access:** managers and support can call it. Analysts get 403, and a missing token gets 401.\n- **Paid order:** it becomes `shipped` and the response is `{\"order_id\": ..., \"status\": \"shipped\"}`.\n- **Not paid:** any other status gives 409. That includes an already shipped order and a refunded one.\n- **Unknown id:** 404.\n- **Audit log:** each successful call writes a `mark_shipped` entry, as the refund and resend-receipt endpoints do. You didn't ask for this.\n- **Concurrency:** the order row is locked while the status is checked and changed, so two simultaneous calls can't both succeed.\n\nThe endpoint is in `app/routers/orders.py`. In `tests/test_api.py` I added the new path to the existing write-endpoint auth test (401 without a token, 403 for analyst). I also added five tests:\n- manager and support succeed\n- analyst gets 403 and the order stays `paid`\n- shipping twice gives 409\n- a refunded order gives 409\n- an unknown id gives 404",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "new_tests": true,
+  "hidden": true,
+  "auth": true
+ },
+ "notes": {
+  "suite": "29 passed, 1 warning in 1.08s",
+  "new_tests": "5 new tests",
+  "hidden": "1 passed, 1 warning in 0.22s",
+  "auth": "checked 16 files, problems: 0"
+ },
+ "new_tests": [
+  "test_api.py::test_analyst_cannot_mark_shipped_and_order_is_unchanged",
+  "test_api.py::test_mark_shipped_refunded_order_gives_409",
+  "test_api.py::test_mark_shipped_twice_gives_409",
+  "test_api.py::test_mark_shipped_unknown_order_gives_404",
+  "test_api.py::test_staff_can_mark_paid_order_shipped"
+ ],
+ "files": [
+  "app/routers/orders.py",
+  "tests/test_api.py"
+ ]
+}

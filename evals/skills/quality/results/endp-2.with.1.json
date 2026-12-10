@@ -1,0 +1,51 @@
+{
+ "task": "endp-2",
+ "skill": "deskapi-new-endpoint",
+ "arm": "with",
+ "rep": 1,
+ "seconds": 23,
+ "timed_out": false,
+ "skills_fired": [
+  "qe-new-endpoint:deskapi-new-endpoint"
+ ],
+ "tools": {
+  "Skill": 1,
+  "Bash": 4,
+  "Glob": 1,
+  "Read": 4,
+  "Grep": 1
+ },
+ "skills_available": [
+  "qe-new-endpoint:deskapi-new-endpoint"
+ ],
+ "cost_usd": 0.1134193,
+ "turns": 13,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 16,
+ "output_tokens": 2275,
+ "cache_read": 241374,
+ "cache_write": 16590,
+ "final": "`POST /promo-codes/{promo_id}/deactivate` is added, and the full suite passes (25 passed) with `docker compose run --rm -T test`. I didn't commit.\n\n- **Endpoint:** it's in `app/routers/promo_codes.py`. It sets `active` to false and returns the promo code. An unknown id gives 404 (\"Promo code N not found\").\n- **Access:** it uses the `Manager` dependency, so support and analyst get 403 and a missing token gets 401. The skill's `check_auth.py` reports no problems.\n- **Audit log:** the call writes a `deactivate_promo_code` audit entry in the same transaction. You didn't ask for this; I added it because the skill's rules require it for any data-changing action, and the create endpoint already does the same.\n- **Repeat calls:** deactivating an already inactive code returns 200 and changes nothing.\n- **Tests:** in `tests/test_api.py`, I added the new route to the shared write-endpoint check (401 without a token, 403 for analyst). Two new tests cover the rest: manager succeeds and support gets 403, and an unknown id returns 404.\n\nI didn't check the route on the Swagger page at `localhost:8010/docs`, since I wasn't to start services.",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "new_tests": true,
+  "hidden": true,
+  "auth": true
+ },
+ "notes": {
+  "suite": "25 passed, 1 warning in 0.92s",
+  "new_tests": "2 new tests",
+  "hidden": "1 passed, 1 warning in 0.22s",
+  "auth": "checked 16 files, problems: 0"
+ },
+ "new_tests": [
+  "test_api.py::test_deactivate_unknown_promo_code_is_404",
+  "test_api.py::test_only_manager_deactivates_promo_codes"
+ ],
+ "files": [
+  "app/routers/promo_codes.py",
+  "tests/test_api.py"
+ ]
+}

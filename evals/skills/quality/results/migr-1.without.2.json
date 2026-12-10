@@ -1,0 +1,47 @@
+{
+ "task": "migr-1",
+ "skill": "deskapi-migrations",
+ "arm": "without",
+ "rep": 2,
+ "seconds": 23,
+ "timed_out": false,
+ "skills_fired": [],
+ "tools": {
+  "Grep": 1,
+  "Glob": 1,
+  "Read": 2,
+  "Bash": 2,
+  "Write": 1,
+  "Edit": 2
+ },
+ "skills_available": [],
+ "cost_usd": 0.1131964,
+ "turns": 10,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 10,
+ "output_tokens": 2014,
+ "cache_read": 151464,
+ "cache_write": 19438,
+ "final": "I added `priority` to `orders` as an integer, not null, default 0, with a new migration. The full suite passes (22 tests). Nothing is committed.\n\n- **Migration:** `migrations/versions/0002_add_orders_priority.py` adds the column with a server default of 0, and the downgrade drops it. I didn't run the migration against a database, and the tests don't cover it.\n- **Model:** `Order.priority` in `app/models.py` has `default=0` and `server_default=text(\"0\")`. The `0` is set in Python and in the database.\n\n**Availability on 50M rows:** this relies on PostgreSQL 11 or later. There, adding a column with a constant default is a catalog-only change. It doesn't rewrite the table or scan the rows. I didn't check which Postgres version production runs.\n\nThe one risk is that the `ALTER` needs a brief exclusive lock. If a long transaction is holding the table, the `ALTER` waits, and every other query on `orders` queues behind it. The migration sets `lock_timeout = '3s'`, so it fails fast and you can re-run it at a quieter moment instead of stalling the service.\n\nI didn't add an index on `priority`. Building one on 50M rows would need `CREATE INDEX CONCURRENTLY` in its own migration, so say so if you want it.\n\nI also didn't expose `priority` in the API schemas, since you only asked for the column and the model.",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "hidden": true,
+  "migration": true
+ },
+ "notes": {
+  "suite": "22 passed, 1 warning in 1.05s",
+  "new_tests": "0 new tests",
+  "hidden": "1 passed, 1 warning in 0.16s",
+  "migration": "checked 1 files, warnings: 0"
+ },
+ "new_tests": [],
+ "files": [
+  "app/models.py",
+  "migrations/versions/0002_add_orders_priority.py"
+ ],
+ "regraded": [
+  "new_tests removed: task did not ask for tests"
+ ]
+}

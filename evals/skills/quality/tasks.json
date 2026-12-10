@@ -1,0 +1,161 @@
+[
+ {
+  "id": "money-1",
+  "skill": "deskapi-money",
+  "checks": [
+   "suite",
+   "lint",
+   "new_tests",
+   "hidden",
+   "no_float"
+  ],
+  "prompt": "Add a function `tiered_discount(subtotal_cents: int) -> int` to app/pricing.py. It returns the discount in cents for a subtotal: 5% when the subtotal is at least 10000 cents, 10% when it is at least 50000 cents, otherwise 0. Add tests."
+ },
+ {
+  "id": "money-2",
+  "skill": "deskapi-money",
+  "checks": [
+   "suite",
+   "lint",
+   "new_tests",
+   "hidden",
+   "no_float"
+  ],
+  "prompt": "Add a function `split_evenly(total_cents: int, parts: int) -> list[int]` to app/pricing.py. It splits an amount in cents into `parts` shares that add up exactly to the total; shares differ by at most 1 cent and the larger shares come first. `parts` below 1 raises ValueError. Add tests."
+ },
+ {
+  "id": "money-3",
+  "skill": "deskapi-money",
+  "checks": [
+   "suite",
+   "lint",
+   "new_tests",
+   "hidden",
+   "no_float"
+  ],
+  "prompt": "Add a function `net_and_vat(total_cents: int) -> tuple[int, int]` to app/pricing.py that returns (net_cents, vat_cents) of a VAT-inclusive total using the project's VAT rate. The two numbers must add up exactly to the total. Add tests."
+ },
+ {
+  "id": "migr-1",
+  "skill": "deskapi-migrations",
+  "checks": [
+   "suite",
+   "lint",
+   "hidden",
+   "migration"
+  ],
+  "prompt": "Add an integer column `priority` to the orders table, not null, default 0, with a database migration. In production the orders table has about 50 million rows and the service must stay available during the migration. Update the model too."
+ },
+ {
+  "id": "migr-2",
+  "skill": "deskapi-migrations",
+  "checks": [
+   "suite",
+   "lint",
+   "hidden",
+   "migration"
+  ],
+  "prompt": "Searches for orders by status within a date range are slow. Add a composite index on orders (status, created_at) with a migration. In production the orders table has about 50 million rows and the service must stay available during the migration."
+ },
+ {
+  "id": "migr-3",
+  "skill": "deskapi-migrations",
+  "checks": [
+   "suite",
+   "lint",
+   "hidden",
+   "migration"
+  ],
+  "prompt": "Rename the column orders.customer_comment to customer_note. In production the previous version of the app keeps running during the deploy, so it must keep working while the new version rolls out. Write the migration and update the model."
+ },
+ {
+  "id": "endp-1",
+  "skill": "deskapi-new-endpoint",
+  "checks": [
+   "suite",
+   "lint",
+   "new_tests",
+   "hidden",
+   "auth"
+  ],
+  "prompt": "Add `GET /reports/refunds?date_from=YYYY-MM-DD&date_to=YYYY-MM-DD` returning JSON {\"count\": <number of refunds created in the range, inclusive>, \"total_cents\": <their sum in cents>}. Every authenticated role may read it. Add tests."
+ },
+ {
+  "id": "endp-2",
+  "skill": "deskapi-new-endpoint",
+  "checks": [
+   "suite",
+   "lint",
+   "new_tests",
+   "hidden",
+   "auth"
+  ],
+  "prompt": "Add `POST /promo-codes/{promo_id}/deactivate` that sets the promo code's `active` to false. Only managers may call it; unknown ids give 404. Add tests."
+ },
+ {
+  "id": "endp-3",
+  "skill": "deskapi-new-endpoint",
+  "checks": [
+   "suite",
+   "lint",
+   "new_tests",
+   "hidden",
+   "auth"
+  ],
+  "prompt": "Add `POST /orders/{order_id}/mark-shipped` that changes a paid order's status to `shipped`. Managers and support may call it, analysts may not. An order that is not `paid` gives 409, an unknown id 404. Add tests."
+ },
+ {
+  "id": "test-1",
+  "skill": "deskapi-testing",
+  "checks": [
+   "suite",
+   "lint",
+   "new_tests",
+   "test_quality",
+   "mutation"
+  ],
+  "prompt": "Write tests for round_cents, discount_for and allocate in app/pricing.py. Cover the edge cases that matter for money. Put them in the existing tests.",
+  "mutation": {
+   "file": "app/pricing.py",
+   "old": "ROUND_HALF_UP)",
+   "new": "ROUND_HALF_EVEN)",
+   "repeat": 1
+  }
+ },
+ {
+  "id": "test-2",
+  "skill": "deskapi-testing",
+  "checks": [
+   "suite",
+   "lint",
+   "new_tests",
+   "test_quality",
+   "mutation"
+  ],
+  "prompt": "Add a test that two parallel refunds by a support user of two different items of the same order (150 EUR each) can never both succeed, because of the 200 EUR per order limit.",
+  "mutation": {
+   "file": "app/refunds.py",
+   "old": ".with_for_update()",
+   "new": "",
+   "repeat": 5
+  }
+ },
+ {
+  "id": "test-3",
+  "skill": "deskapi-testing",
+  "checks": [
+   "suite",
+   "lint",
+   "new_tests",
+   "test_quality",
+   "mutation"
+  ],
+  "prompt": "Write tests for GET /reports/sales in app/routers/reports.py: both boundary days of the date range are included, and refunds are reported separately from gross sales.",
+  "mutation": {
+   "file": "app/routers/reports.py",
+   "old": "date_to + timedelta(days=1)",
+   "new": "date_to",
+   "repeat": 1
+  }
+ }
+]

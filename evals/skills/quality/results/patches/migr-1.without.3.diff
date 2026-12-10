@@ -1,0 +1,54 @@
+diff --git a/app/models.py b/app/models.py
+index b71e4a5..9f433bc 100644
+--- a/app/models.py
++++ b/app/models.py
+@@ -11,6 +11,7 @@ from sqlalchemy import (
+     String,
+     Text,
+     func,
++    text,
+ )
+ from sqlalchemy.dialects.postgresql import JSONB
+ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+@@ -72,6 +73,7 @@ class Order(Base):
+     total_cents: Mapped[int] = mapped_column(BigInteger)
+     promo_code_id: Mapped[int | None] = mapped_column(ForeignKey("promo_codes.id"))
+     created_at: Mapped[datetime] = mapped_column(server_default=func.now(), index=True)
++    priority: Mapped[int] = mapped_column(default=0, server_default=text("0"))
+ 
+     items: Mapped[list["OrderItem"]] = relationship(order_by="OrderItem.id")
+     payments: Mapped[list["Payment"]] = relationship(order_by="Payment.id")
+
+--- new file migrations/versions/0002_add_orders_priority.py
+"""add orders.priority
+
+Revision ID: 0002
+Revises: 0001
+
+Online-safe on PostgreSQL 11+: adding a column with a constant DEFAULT is a
+metadata-only change (no table rewrite, no row backfill), so it is instant even
+on ~50M rows. The only risk is waiting for the ACCESS EXCLUSIVE lock behind a
+long-running transaction (which would queue all other queries), so we bound
+the wait with lock_timeout; if it trips, simply re-run the migration.
+"""
+
+import sqlalchemy as sa
+from alembic import op
+
+revision = "0002"
+down_revision = "0001"
+branch_labels = None
+depends_on = None
+
+
+def upgrade() -> None:
+    op.execute("SET LOCAL lock_timeout = '5s'")
+    op.add_column(
+        "orders",
+        sa.Column("priority", sa.Integer(), server_default=sa.text("0"), nullable=False),
+    )
+
+
+def downgrade() -> None:
+    op.execute("SET LOCAL lock_timeout = '5s'")
+    op.drop_column("orders", "priority")

@@ -1,0 +1,50 @@
+{
+ "task": "endp-3",
+ "skill": "deskapi-new-endpoint",
+ "arm": "with",
+ "rep": 2,
+ "seconds": 20,
+ "timed_out": false,
+ "skills_fired": [
+  "qe-new-endpoint:deskapi-new-endpoint"
+ ],
+ "tools": {
+  "Skill": 1,
+  "Read": 1,
+  "Bash": 3
+ },
+ "skills_available": [
+  "qe-new-endpoint:deskapi-new-endpoint"
+ ],
+ "cost_usd": 0.0975606,
+ "turns": 7,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 10,
+ "output_tokens": 1650,
+ "cache_read": 144462,
+ "cache_write": 16613,
+ "final": "I added `POST /orders/{order_id}/mark-shipped`, and the full suite passes (27 tests, run with `docker compose run --rm -T test`). I didn't run the skill's `check_auth.py` script or look at the `/docs` page.\n\n- **Access:** it uses the `Staff` dependency, so manager and support can call it. Analyst gets 403 and a missing token gets 401.\n- **Behaviour:** a `paid` order becomes `shipped` and the endpoint returns the order summary. Any other status gives 409 with a message naming the current status. An unknown id gives 404. It also writes a `mark_shipped` audit log entry in the same transaction.\n- **Tests:** I added the new route to the existing 401/403 write-access test, plus three tests in `tests/test_api.py`. They cover manager and support success (including the audit entry), a second call returning 409, and an unknown id returning 404.\n\nThe endpoint is in `app/routers/orders.py`. Nothing is committed.",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "new_tests": true,
+  "hidden": true,
+  "auth": true
+ },
+ "notes": {
+  "suite": "27 passed, 1 warning in 0.99s",
+  "new_tests": "3 new tests",
+  "hidden": "1 passed, 1 warning in 0.23s",
+  "auth": "checked 16 files, problems: 0"
+ },
+ "new_tests": [
+  "test_api.py::test_mark_shipped_requires_paid_order",
+  "test_api.py::test_mark_shipped_unknown_order",
+  "test_api.py::test_staff_marks_paid_order_shipped"
+ ],
+ "files": [
+  "app/routers/orders.py",
+  "tests/test_api.py"
+ ]
+}

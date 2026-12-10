@@ -1,0 +1,58 @@
+diff --git a/app/models.py b/app/models.py
+index b71e4a5..4976070 100644
+--- a/app/models.py
++++ b/app/models.py
+@@ -7,6 +7,7 @@ from sqlalchemy import (
+     CheckConstraint,
+     DateTime,
+     ForeignKey,
++    Index,
+     MetaData,
+     String,
+     Text,
+@@ -59,6 +60,7 @@ class Order(Base):
+     __table_args__ = (
+         CheckConstraint("total_cents >= 0", name="total"),
+         CheckConstraint("total_cents = subtotal_cents - discount_cents", name="total_math"),
++        Index("ix_orders_status_created_at", "status", "created_at"),
+     )
+ 
+     id: Mapped[int] = mapped_column(primary_key=True)
+
+--- new file migrations/versions/0002_orders_status_created_at_index.py
+"""composite index on orders (status, created_at)
+
+Built with CREATE INDEX CONCURRENTLY so writes to the ~50M-row orders table
+are not blocked. CONCURRENTLY cannot run inside a transaction, hence the
+autocommit block. IF NOT EXISTS / IF EXISTS make a retry safe after a failed
+concurrent build (which can leave an INVALID index behind: drop it and rerun).
+
+Revision ID: 0002
+Revises: 0001
+"""
+
+from alembic import op
+
+revision = "0002"
+down_revision = "0001"
+branch_labels = None
+depends_on = None
+
+
+def upgrade() -> None:
+    with op.get_context().autocommit_block():
+        # Fail fast instead of queueing behind long transactions and
+        # blocking other sessions; no statement timeout for the long build.
+        op.execute("SET lock_timeout = '5s'")
+        op.execute("SET statement_timeout = 0")
+        op.execute(
+            "CREATE INDEX CONCURRENTLY IF NOT EXISTS ix_orders_status_created_at "
+            "ON orders (status, created_at)"
+        )
+        op.execute("RESET lock_timeout")
+        op.execute("RESET statement_timeout")
+
+
+def downgrade() -> None:
+    with op.get_context().autocommit_block():
+        op.execute("DROP INDEX CONCURRENTLY IF EXISTS ix_orders_status_created_at")

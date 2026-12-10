@@ -1,0 +1,52 @@
+{
+ "task": "endp-3",
+ "skill": "deskapi-new-endpoint",
+ "arm": "with",
+ "rep": 1,
+ "seconds": 24,
+ "timed_out": false,
+ "skills_fired": [
+  "qe-new-endpoint:deskapi-new-endpoint"
+ ],
+ "tools": {
+  "Skill": 1,
+  "Bash": 6,
+  "Read": 2
+ },
+ "skills_available": [
+  "qe-new-endpoint:deskapi-new-endpoint"
+ ],
+ "cost_usd": 0.123813,
+ "turns": 11,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 16,
+ "output_tokens": 2582,
+ "cache_read": 247976,
+ "cache_write": 18255,
+ "final": "`POST /orders/{order_id}/mark-shipped` now exists, and the full suite passes (29 tests, run with `docker compose run --rm -T test`). The skill's `check_auth.py` found no problems. I didn't commit, and I didn't check the endpoint on the Swagger page at `localhost:8010/docs`.\n\n- **Access:** managers and support can call it. Analysts get 403 and no token gets 401, because the endpoint uses the existing `Staff` dependency.\n- **Behaviour:** a `paid` order becomes `shipped` and the response is the order summary. Any other status gives 409 with the current status in the message, and an unknown id gives 404.\n- **Audit:** each shipment is logged as `mark_shipped` in the same transaction as the status change. The log entry records that the order was `paid` before.\n- **Code:** the endpoint is in `app/routers/orders.py`.\n- **Tests:** the new tests are in `tests/test_api.py`. They cover:\n  - Manager and support success, including the audit entry.\n  - Analyst 403, with the order left `paid`.\n  - Shipping the same order twice gives 409 the second time.\n  - An already refunded order gives 409.\n  - An unknown id gives 404.\n\n  I also added the route to the existing no-token and analyst-forbidden test.",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "new_tests": true,
+  "hidden": true,
+  "auth": true
+ },
+ "notes": {
+  "suite": "29 passed, 1 warning in 1.01s",
+  "new_tests": "5 new tests",
+  "hidden": "1 passed, 1 warning in 0.22s",
+  "auth": "checked 16 files, problems: 0"
+ },
+ "new_tests": [
+  "test_api.py::test_mark_shipped_analyst_forbidden_and_order_unchanged",
+  "test_api.py::test_mark_shipped_by_staff",
+  "test_api.py::test_mark_shipped_twice_is_conflict",
+  "test_api.py::test_mark_shipped_unknown_order",
+  "test_api.py::test_mark_shipped_unpaid_is_conflict"
+ ],
+ "files": [
+  "app/routers/orders.py",
+  "tests/test_api.py"
+ ]
+}

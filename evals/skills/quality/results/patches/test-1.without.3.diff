@@ -1,0 +1,113 @@
+diff --git a/tests/test_pricing.py b/tests/test_pricing.py
+index 94b3e0b..aabb922 100644
+--- a/tests/test_pricing.py
++++ b/tests/test_pricing.py
+@@ -1,3 +1,5 @@
++from decimal import Decimal
++
+ import pytest
+ 
+ from app import pricing
+@@ -16,5 +18,102 @@ def test_allocation_adds_up_exactly(total, weights):
+     assert sum(pricing.allocate(total, weights)) == total
+ 
+ 
++@pytest.mark.parametrize(
++    "value,expected",
++    [
++        ("0", 0),
++        ("0.49", 0),
++        ("0.5", 1),
++        ("1.5", 2),
++        ("2.5", 3),  # half-up, not banker's rounding
++        ("2.4999", 2),
++        ("-0.5", -1),  # halves round away from zero
++        ("-2.5", -3),
++        ("-2.4", -2),
++        ("100", 100),
++    ],
++)
++def test_round_cents(value, expected):
++    result = pricing.round_cents(Decimal(value))
++    assert result == expected
++    assert isinstance(result, int)
++
++
++@pytest.mark.parametrize(
++    "subtotal,value,expected",
++    [
++        (1000, 0, 0),
++        (1000, 100, 1000),
++        (999, 50, 500),  # 499.5 -> 500
++        (1, 50, 1),  # 0.5 -> 1
++        (1, 49, 0),
++        (0, 25, 0),
++        (333, 33, 110),  # 109.89 -> 110
++    ],
++)
++def test_percent_discount_values(subtotal, value, expected):
++    assert pricing.discount_for(subtotal, "percent", value) == expected
++
++
++@pytest.mark.parametrize(
++    "subtotal,value,expected",
++    [(1000, 250, 250), (300, 300, 300), (300, 301, 300), (0, 100, 0), (500, 0, 0)],
++)
++def test_fixed_discount_values(subtotal, value, expected):
++    assert pricing.discount_for(subtotal, "fixed", value) == expected
++
++
++def test_no_promo_means_no_discount():
++    assert pricing.discount_for(1000, None) == 0
++    assert pricing.discount_for(1000, None, 50) == 0
++
++
++def test_unknown_promo_kind_is_rejected():
++    with pytest.raises(ValueError, match="unknown promo kind"):
++        pricing.discount_for(1000, "bogus", 10)
++
++
++def test_discount_results_are_integers():
++    assert isinstance(pricing.discount_for(1005, "percent", 10), int)
++    assert isinstance(pricing.discount_for(1005, "fixed", 10), int)
++
++
++@pytest.mark.parametrize(
++    "total,weights,expected",
++    [
++        (100, [1, 1, 1], [34, 33, 33]),  # ties: leftover goes to earliest
++        (100, [1, 2], [33, 67]),  # leftover goes to largest remainder
++        (5, [3, 1], [4, 1]),
++        (10, [1, 1], [5, 5]),
++        (1, [1, 1, 1], [1, 0, 0]),
++        (0, [1, 2, 3], [0, 0, 0]),
++        (100, [0, 1, 0], [0, 100, 0]),  # zero weight gets nothing
++        (100, [7], [100]),
++        (100, [0, 0], [0, 0]),  # all-zero weights
++        (100, [], []),
++    ],
++)
++def test_allocate_exact_values(total, weights, expected):
++    assert pricing.allocate(total, weights) == expected
++
++
++@pytest.mark.parametrize(
++    "total,weights",
++    [
++        (1, [1] * 7),
++        (999, [1, 1, 1, 1, 1, 1, 1]),
++        (1_000_001, [3, 5, 7, 11, 13]),
++        (10**12 + 7, [1, 2, 3]),
++    ],
++)
++def test_allocate_properties(total, weights):
++    parts = pricing.allocate(total, weights)
++    assert sum(parts) == total
++    assert len(parts) == len(weights)
++    assert all(p >= 0 for p in parts)
++    exact = [total * w / sum(weights) for w in weights]
++    assert all(abs(p - e) < 1 for p, e in zip(parts, exact))
++
++
+ def test_vat_is_extracted_from_gross_price():
+     assert pricing.vat_included(12000) == 2000

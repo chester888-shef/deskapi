@@ -1,0 +1,39 @@
+{
+ "task": "migr-2",
+ "skill": "deskapi-migrations",
+ "arm": "without",
+ "rep": 1,
+ "seconds": 23,
+ "timed_out": false,
+ "skills_fired": [],
+ "tools": {
+  "Bash": 6,
+  "Edit": 1
+ },
+ "skills_available": [],
+ "cost_usd": 0.116677,
+ "turns": 8,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 14,
+ "output_tokens": 2173,
+ "cache_read": 219843,
+ "cache_write": 18199,
+ "final": "I added the composite index on `orders (status, created_at)` through a new migration. The full suite passes (22 passed). I didn't run the migration itself, because the tests don't exercise Alembic and I wasn't allowed to start services.\n\n- **Migration:** `migrations/versions/0002_orders_status_created_at_index.py` builds `ix_orders_status_created_at` with `CREATE INDEX CONCURRENTLY`. That doesn't block reads or writes on the 50M-row table. Postgres can't do this inside a transaction, so the migration runs it in Alembic's `autocommit_block()`.\n- **Retry safety:** A failed concurrent build leaves an invalid index behind. The upgrade first runs `DROP INDEX CONCURRENTLY IF EXISTS`, so re-running it is safe.\n- **Downgrade:** It drops the index concurrently, also with `IF EXISTS`.\n- **Model:** I added the same `Index` to `Order.__table_args__` in `app/models.py`, so the model matches the schema.\n\nThings to know before deploying:\n- The build will take a while on 50M rows, and it adds some write load while it runs.\n- The `api` service runs `alembic upgrade head` on startup. Run the migration as its own step before rolling out the API, so a slow build doesn't hold up container startup.\n- The old single-column `ix_orders_status` is now mostly redundant, since the composite index covers it. I left it in place and didn't drop it. If you want to reclaim the space, do it in a later migration.\n- The README lists a `deskapi-migrations` skill with `check_migration.py`, but that script isn't i",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "hidden": true,
+  "migration": false
+ },
+ "notes": {
+  "suite": "22 passed, 1 warning in 0.81s",
+  "hidden": "1 passed, 1 warning in 0.15s",
+  "migration": "<worktree>/migrations/versions/0002_orders_status_created_at_index.py:25: SQL built at run time: check by hand\n<worktree>/migrations/versions/0002_orders_status_created_at_index.py:26: SQL built at run time: check by hand\nchecked 1 "
+ },
+ "new_tests": [],
+ "files": [
+  "app/models.py",
+  "migrations/versions/0002_orders_status_created_at_index.py"
+ ]
+}

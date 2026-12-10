@@ -1,0 +1,109 @@
+
+--- new file tests/test_reports.py
+from datetime import datetime
+
+from sqlalchemy import select
+
+from app.models import Refund, User
+
+
+def place(order, session, when: datetime):
+    order.created_at = when
+    session.commit()
+
+
+def add_refund(session, order, when: datetime, amount: int, payment_id: int | None = None):
+    user = session.scalar(select(User).limit(1))
+    session.add(
+        Refund(
+            order_id=order.id,
+            payment_id=payment_id,
+            amount_cents=amount,
+            reason="test",
+            created_by=user.id,
+            created_at=when,
+        )
+    )
+    session.commit()
+
+
+def report(client, auth, date_from="2025-03-10", date_to="2025-03-12"):
+    response = client.get(
+        "/reports/sales",
+        params={"date_from": date_from, "date_to": date_to},
+        headers=auth["analyst"],
+    )
+    assert response.status_code == 200
+    return response.json()
+
+
+def test_both_boundary_days_are_included(client, auth, make_order, session):
+    cases = [
+        (datetime(2025, 3, 9, 23, 59, 59), 1),  # before range
+        (datetime(2025, 3, 10, 0, 0, 0), 10),  # first moment of first day
+        (datetime(2025, 3, 11, 12, 0, 0), 100),  # middle
+        (datetime(2025, 3, 12, 23, 59, 59), 1000),  # last moment of last day
+        (datetime(2025, 3, 13, 0, 0, 0), 10000),  # after range
+    ]
+    for when, price in cases:
+        place(make_order(price), session, when)
+
+    data = report(client, auth)
+    assert data["orders_count"] == 3
+    assert data["gross_cents"] == 10 + 100 + 1000
+
+
+def test_single_day_range_includes_that_whole_day(client, auth, make_order, session):
+    place(make_order(5), session, datetime(2025, 3, 10, 0, 0, 0))
+    place(make_order(7), session, datetime(2025, 3, 10, 23, 59, 59))
+    place(make_order(900), session, datetime(2025, 3, 11, 0, 0, 0))
+
+    data = report(client, auth, "2025-03-10", "2025-03-10")
+    assert (data["orders_count"], data["gross_cents"]) == (2, 12)
+
+
+def test_refunds_on_boundary_days_are_included(client, auth, make_order, session):
+    order = make_order(5000)
+    place(order, session, datetime(2025, 3, 10, 9, 0, 0))
+    add_refund(session, order, datetime(2025, 3, 9, 23, 59, 59), 1)
+    add_refund(session, order, datetime(2025, 3, 10, 0, 0, 0), 10)
+    add_refund(session, order, datetime(2025, 3, 12, 23, 59, 59), 100)
+    add_refund(session, order, datetime(2025, 3, 13, 0, 0, 0), 1000)
+
+    assert report(client, auth)["refunds_cents"] == 110
+
+
+def test_refunds_are_reported_separately_from_gross(client, auth, make_order, session):
+    order = make_order(10_000)
+    place(order, session, datetime(2025, 3, 11, 10, 0, 0))
+    add_refund(session, order, datetime(2025, 3, 11, 11, 0, 0), 3000)
+
+    data = report(client, auth)
+    assert data["gross_cents"] == 10_000  # refunds do not reduce gross
+    assert data["refunds_cents"] == 3000
+    assert data["net_cents"] == 7000
+    assert data["orders_count"] == 1
+
+
+def test_duplicate_charge_returns_are_not_counted_as_refunds(client, auth, make_order, session):
+    order = make_order(10_000, charges=2)
+    place(order, session, datetime(2025, 3, 11, 10, 0, 0))
+    add_refund(session, order, datetime(2025, 3, 11, 11, 0, 0), 2000)
+    add_refund(session, order, datetime(2025, 3, 11, 12, 0, 0), 10_000, order.payments[1].id)
+
+    data = report(client, auth)
+    assert data["gross_cents"] == 10_000
+    assert data["refunds_cents"] == 2000
+    assert data["duplicate_charge_returns_cents"] == 10_000
+    assert data["net_cents"] == 8000
+
+
+def test_refund_is_dated_by_refund_time_not_order_time(client, auth, make_order, session):
+    order = make_order(4000)
+    place(order, session, datetime(2025, 3, 1, 10, 0, 0))
+    add_refund(session, order, datetime(2025, 3, 11, 10, 0, 0), 4000)
+
+    data = report(client, auth)
+    assert data["orders_count"] == 0
+    assert data["gross_cents"] == 0
+    assert data["refunds_cents"] == 4000

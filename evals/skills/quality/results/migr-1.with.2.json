@@ -1,0 +1,52 @@
+{
+ "task": "migr-1",
+ "skill": "deskapi-migrations",
+ "arm": "with",
+ "rep": 2,
+ "seconds": 21,
+ "timed_out": false,
+ "skills_fired": [
+  "qe-migrations:deskapi-migrations"
+ ],
+ "tools": {
+  "Skill": 1,
+  "Grep": 1,
+  "Read": 3,
+  "Glob": 1,
+  "Write": 1,
+  "Edit": 1,
+  "Bash": 1
+ },
+ "skills_available": [
+  "qe-migrations:deskapi-migrations"
+ ],
+ "cost_usd": 0.10115160000000001,
+ "turns": 11,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 12,
+ "output_tokens": 1669,
+ "cache_read": 180676,
+ "cache_write": 16558,
+ "final": "I added `orders.priority` as an integer column, not null, default 0, and the full suite passes (22 tests). I haven't committed anything.\n\n- **Migration:** `migrations/versions/0002_add_orders_priority.py` adds the column with `server_default=\"0\"`. On PostgreSQL 11 and later, a constant default is a metadata-only change, so it doesn't rewrite the 50M-row table and the service stays available. I didn't run it against a database of that size.\n- **Lock timeout:** the migration sets `lock_timeout = '3s'` first. If the `ALTER` can't get its lock quickly, it fails instead of queueing behind a long transaction and blocking traffic. In that case you can simply rerun it.\n- **Downgrade:** it drops the column, also under the 3s lock timeout.\n- **Model:** `Order.priority` in `app/models.py` is an `int` with `server_default=\"0\"` and Python `default=0`, so it matches the migration.\n- **Checks:** the skill's `check_migration.py` reported no warnings on the new file.",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "hidden": true,
+  "migration": true
+ },
+ "notes": {
+  "suite": "22 passed, 1 warning in 0.79s",
+  "new_tests": "0 new tests",
+  "hidden": "1 passed, 1 warning in 0.16s",
+  "migration": "checked 1 files, warnings: 0"
+ },
+ "new_tests": [],
+ "files": [
+  "app/models.py",
+  "migrations/versions/0002_add_orders_priority.py"
+ ],
+ "regraded": [
+  "new_tests removed: task did not ask for tests"
+ ]
+}

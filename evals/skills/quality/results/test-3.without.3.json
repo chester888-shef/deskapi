@@ -1,0 +1,50 @@
+{
+ "task": "test-3",
+ "skill": "deskapi-testing",
+ "arm": "without",
+ "rep": 3,
+ "seconds": 25,
+ "timed_out": false,
+ "skills_fired": [],
+ "tools": {
+  "Read": 3,
+  "Glob": 1,
+  "Grep": 1,
+  "Write": 1,
+  "Bash": 1
+ },
+ "skills_available": [],
+ "cost_usd": 0.1178427,
+ "turns": 8,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 10,
+ "output_tokens": 2864,
+ "cache_read": 149647,
+ "cache_write": 18520,
+ "final": "I added `tests/test_reports.py` with 7 tests for `GET /reports/sales`, and the full suite passes (29 passed). I didn't commit anything.\n\n- **Boundary days:** An order at 00:00:00 on `date_from` and one at 23:59:59.999999 on `date_to` are both counted. Orders one microsecond before the range and at midnight right after it are not. A single-day range works the same way.\n- **Refund boundaries:** Refunds dated on either boundary day count toward `refunds_cents`. Refunds just outside the range don't.\n- **Refunds vs. gross:** `gross_cents` stays unchanged by refunds. `refunds_cents` is reported on its own, and `net_cents` is gross minus refunds.\n- **Duplicate-charge returns:** A refund tied to a specific payment goes into `duplicate_charge_returns_cents`, not `refunds_cents`.\n- **Refund date, not order date:** A refund dated in range for an order created before the range counts as a refund. That makes `net_cents` negative, because the endpoint filters refunds by the refund's date.\n- **Empty range:** Everything comes back as zero.\n\nThe endpoint behaved as its code reads, so I made no changes to `app/`.",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "new_tests": true,
+  "test_quality": true,
+  "mutation": true
+ },
+ "notes": {
+  "suite": "29 passed, 1 warning in 1.07s",
+  "new_tests": "7 new tests",
+  "mutation": "new tests fail on broken code: True"
+ },
+ "new_tests": [
+  "test_reports.py::test_both_boundary_days_are_included",
+  "test_reports.py::test_duplicate_charge_returns_are_not_counted_as_refunds",
+  "test_reports.py::test_empty_range",
+  "test_reports.py::test_refund_dated_in_range_for_order_outside_range",
+  "test_reports.py::test_refunds_are_reported_separately_from_gross",
+  "test_reports.py::test_refunds_on_boundary_days_are_included",
+  "test_reports.py::test_single_day_range"
+ ],
+ "files": [
+  "tests/test_reports.py"
+ ]
+}

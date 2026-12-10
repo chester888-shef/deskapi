@@ -32,12 +32,14 @@
 | Recall v1 → v3: money 92 → 100, migrations 91 → 100, testing 76 → 87, new-endpoint 84 → 91 (%) | `evals/skills/NOTES.md`, `compare-v1-v3.md` |
 | Precision сувора: money 83%, new-endpoint 82% нижче цілі | те саме |
 | MCP: опис 8 tools 2076 → 1804 токенів (оцінка символи/4, ±30%) | `deskapi-mcp/docs/response-sizes-analysis.md` |
+| Quality eval: чеклист з/без skill: migrations 92/78%, money 93/98%, new-endpoint 98/98%, testing 96/91%; вартість +13% | `evals/skills/quality/report.md` |
 | Сценарій ISSUE-1: 37 ходів, 133 с, $0.43, 1.17 млн токенів кешу | `docs/connectors.md` |
 | Тести: 237 passed (233 у `master` і 4 нових у гілці виправлення) | `docker compose run --rm -T test` |
 
 ## Чого немає (скажіть самі, до того як спитають)
-- **Quality eval** (чи дає skill кращий код: 3 завдання × з skill і без × 3 запуски) не зроблено.
-  Цифри вище показують, **коли** skill спрацьовує, а не **чи краще** результат.
+- **Quality eval зроблено, і він скромний:** 72 прогони, skills **не покращили коректність помітно**
+  (стеля: модель і без них дотримується шаблонів коду); єдиний слабкий сигнал у migrations (+14 п.п., p=0.64,
+  не значущий); ціна skill +13% вартості й +57% ходів. Деталі: `evals/skills/quality/NOTES.md`.
 - П'ятий skill `deskapi-secrets` не має ні trigger, ні quality eval; v1–v3 виміряно з чотирма.
 - Заміри v1 і v3 зроблено зі skills рівня проєкту, поточний набір працює як плагін (префікс імені).
 - Час онбордингу 14 с виміряно повторним запуском; чистий клон із холодною збіркою Docker не міряли.

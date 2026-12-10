@@ -1,0 +1,45 @@
+{
+ "task": "endp-2",
+ "skill": "deskapi-new-endpoint",
+ "arm": "without",
+ "rep": 3,
+ "seconds": 21,
+ "timed_out": false,
+ "skills_fired": [],
+ "tools": {
+  "Grep": 3,
+  "Read": 2,
+  "Edit": 3,
+  "Bash": 1
+ },
+ "skills_available": [],
+ "cost_usd": 0.09020010000000002,
+ "turns": 10,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 12,
+ "output_tokens": 1890,
+ "cache_read": 169482,
+ "cache_write": 13547,
+ "final": "`POST /promo-codes/{promo_id}/deactivate` is in and the full suite passes (24 tests, run with `docker compose run --rm -T test`). I haven't committed anything.\n\n- **Endpoint** (`app/routers/promo_codes.py`): Managers only, so other roles get 403. It returns 404 for an unknown id. Otherwise it sets `active` to false and returns the promo code. It also writes an audit record (`deactivate_promo_code`), like the create endpoint does.\n- **Tests** (`tests/test_api.py`): The new route is added to the existing parametrized check that a write needs a token and that an analyst is read-only (401 without a token, 403 for an analyst). A new test covers a support user getting 403, a manager getting 200 with `active` false, and an unknown id getting 404.\n\nCalling it on an already-inactive code just succeeds again; I didn't add a test for that.",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "new_tests": true,
+  "hidden": true,
+  "auth": true
+ },
+ "notes": {
+  "suite": "24 passed, 1 warning in 0.94s",
+  "new_tests": "1 new tests",
+  "hidden": "1 passed, 1 warning in 0.23s",
+  "auth": "checked 16 files, problems: 0"
+ },
+ "new_tests": [
+  "test_api.py::test_only_manager_deactivates_promo_codes"
+ ],
+ "files": [
+  "app/routers/promo_codes.py",
+  "tests/test_api.py"
+ ]
+}

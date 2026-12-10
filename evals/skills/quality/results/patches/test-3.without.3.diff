@@ -1,0 +1,115 @@
+
+--- new file tests/test_reports.py
+from datetime import UTC, datetime
+
+from sqlalchemy import select
+
+from app.models import Refund, User
+
+
+def at(day: int, hour=0, minute=0, second=0, microsecond=0) -> datetime:
+    return datetime(2025, 3, day, hour, minute, second, microsecond, tzinfo=UTC)
+
+
+def order_at(make_order, session, when: datetime, *prices: int, **kwargs):
+    order = make_order(*prices, **kwargs)
+    order.created_at = when
+    session.commit()
+    return order
+
+
+def add_refund(session, order, amount: int, when: datetime, payment_id=None):
+    user_id = session.scalar(select(User.id).where(User.role == "manager"))
+    session.add(
+        Refund(
+            order_id=order.id,
+            payment_id=payment_id,
+            amount_cents=amount,
+            reason="test",
+            created_by=user_id,
+            created_at=when,
+        )
+    )
+    session.commit()
+
+
+def report(client, headers, date_from="2025-03-10", date_to="2025-03-12"):
+    response = client.get(
+        "/reports/sales",
+        params={"date_from": date_from, "date_to": date_to},
+        headers=headers,
+    )
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def test_both_boundary_days_are_included(client, auth, make_order, session):
+    order_at(make_order, session, at(10, 0, 0, 0), 1000)  # first instant of date_from
+    order_at(make_order, session, at(11, 12), 2000)
+    order_at(make_order, session, at(12, 23, 59, 59, 999999), 4000)  # last instant of date_to
+    order_at(make_order, session, at(9, 23, 59, 59, 999999), 100_000)  # day before: excluded
+    order_at(make_order, session, at(13, 0, 0, 0), 200_000)  # day after: excluded
+
+    data = report(client, auth["analyst"])
+    assert data["orders_count"] == 3
+    assert data["gross_cents"] == 7000
+
+
+def test_single_day_range(client, auth, make_order, session):
+    order_at(make_order, session, at(10, 8), 1000)
+    order_at(make_order, session, at(10, 20), 500)
+    order_at(make_order, session, at(11, 0), 9999)
+
+    data = report(client, auth["analyst"], "2025-03-10", "2025-03-10")
+    assert (data["orders_count"], data["gross_cents"]) == (2, 1500)
+
+
+def test_refunds_on_boundary_days_are_included(client, auth, make_order, session):
+    order = order_at(make_order, session, at(10, 9), 5000)
+    add_refund(session, order, 100, at(10, 0))
+    add_refund(session, order, 200, at(12, 23, 59, 59, 999999))
+    add_refund(session, order, 4000, at(9, 23, 59, 59, 999999))  # excluded
+    add_refund(session, order, 8000, at(13, 0))  # excluded
+
+    assert report(client, auth["analyst"])["refunds_cents"] == 300
+
+
+def test_refunds_are_reported_separately_from_gross(client, auth, make_order, session):
+    order = order_at(make_order, session, at(11, 9), 5000)
+    add_refund(session, order, 1500, at(11, 10))
+
+    data = report(client, auth["analyst"])
+    assert data["gross_cents"] == 5000  # refunds do not reduce gross
+    assert data["refunds_cents"] == 1500
+    assert data["net_cents"] == 3500
+    assert data["orders_count"] == 1
+
+
+def test_duplicate_charge_returns_are_not_counted_as_refunds(client, auth, make_order, session):
+    order = order_at(make_order, session, at(11, 9), 1000, charges=2)
+    add_refund(session, order, 400, at(11, 10))
+    add_refund(session, order, 1000, at(11, 11), payment_id=order.payments[1].id)
+
+    data = report(client, auth["analyst"])
+    assert data["gross_cents"] == 1000
+    assert data["refunds_cents"] == 400
+    assert data["duplicate_charge_returns_cents"] == 1000
+    assert data["net_cents"] == 600
+
+
+def test_refund_dated_in_range_for_order_outside_range(client, auth, make_order, session):
+    old = order_at(make_order, session, at(1, 9), 3000)
+    add_refund(session, old, 700, at(11, 9))
+
+    data = report(client, auth["analyst"])
+    assert data["gross_cents"] == 0
+    assert data["refunds_cents"] == 700
+    assert data["net_cents"] == -700
+
+
+def test_empty_range(client, auth):
+    data = report(client, auth["analyst"])
+    assert data["orders_count"] == 0
+    assert data["gross_cents"] == 0
+    assert data["refunds_cents"] == 0
+    assert data["net_cents"] == 0

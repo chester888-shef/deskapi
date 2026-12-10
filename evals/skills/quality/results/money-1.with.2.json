@@ -1,0 +1,50 @@
+{
+ "task": "money-1",
+ "skill": "deskapi-money",
+ "arm": "with",
+ "rep": 2,
+ "seconds": 17,
+ "timed_out": false,
+ "skills_fired": [
+  "qe-money:deskapi-money"
+ ],
+ "tools": {
+  "Skill": 1,
+  "Read": 3,
+  "Glob": 1,
+  "Edit": 2,
+  "Bash": 1
+ },
+ "skills_available": [
+  "qe-money:deskapi-money"
+ ],
+ "cost_usd": 0.08231000000000001,
+ "turns": 10,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 10,
+ "output_tokens": 1419,
+ "cache_read": 141474,
+ "cache_write": 13452,
+ "final": "I added `tiered_discount(subtotal_cents)` to `app/pricing.py`. It returns 10% from 50000 cents, 5% from 10000 cents, and 0 below that. The full suite passes with `docker compose run --rm -T test` (29 passed), and the skill's float check reports no problems. I haven't committed anything.\n\nThe function reuses `discount_for`, so the percentages are rounded half-up like the existing promo discounts. For example, a subtotal of 10010 gives a discount of 501.\n\nI added a parametrized `test_tiered_discount` to `tests/test_pricing.py`. It covers 0, both tier boundaries (9999, 10000, 49999, 50000) and two half-cent rounding cases (10010 and 50005).",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "new_tests": true,
+  "hidden": true,
+  "no_float": true
+ },
+ "notes": {
+  "suite": "29 passed, 1 warning in 0.80s",
+  "new_tests": "1 new tests",
+  "hidden": "7 passed, 1 warning in 0.01s",
+  "no_float": "checked 1 files, problems: 0"
+ },
+ "new_tests": [
+  "test_pricing.py::test_tiered_discount"
+ ],
+ "files": [
+  "app/pricing.py",
+  "tests/test_pricing.py"
+ ]
+}

@@ -25,3 +25,7 @@ python3 evals/skills/trigger_eval.py report --iteration v1  # пише evals/ski
 - Зміна файлів заборонена технічно (`--disallowedTools`), MCP-сервери вимкнені
   (`--strict-mcp-config`), сесії не зберігаються.
 - Агент недетермінований, тому 3 повтори; це все одно невелика вибірка.
+
+## Quality eval
+
+Чи покращує skill результат задачі: `quality/`. Висновки й обмеження: [quality/NOTES.md](quality/NOTES.md), цифри: [quality/report.md](quality/report.md).

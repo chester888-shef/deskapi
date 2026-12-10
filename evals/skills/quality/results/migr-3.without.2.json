@@ -1,0 +1,44 @@
+{
+ "task": "migr-3",
+ "skill": "deskapi-migrations",
+ "arm": "without",
+ "rep": 2,
+ "seconds": 48,
+ "timed_out": false,
+ "skills_fired": [],
+ "tools": {
+  "Bash": 6,
+  "Grep": 1,
+  "Read": 2,
+  "Write": 1,
+  "Edit": 4
+ },
+ "skills_available": [],
+ "cost_usd": 0.18274309999999996,
+ "turns": 15,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 18,
+ "output_tokens": 5137,
+ "cache_read": 322129,
+ "cache_write": 24746,
+ "final": "The column is renamed in the model, and the migration keeps the old app working during the rollout. All 22 tests pass with `docker compose run --rm -T test`. Nothing is committed.\n\nA plain `RENAME COLUMN` would break the old app, which still reads and writes `customer_comment` while the new version rolls out. So I split the rename into two steps and wrote only the first.\n\n- **Migration:** `migrations/versions/0002_add_orders_customer_note.py` adds `orders.customer_note` and backfills it from `customer_comment`. It also adds a trigger that keeps the two columns in sync on insert and update. A write from either app version shows up in both columns.\n- **Downgrade:** the migration's downgrade drops the trigger, the function and the new column.\n- **Model:** `app/models.py` now has `customer_note`. `customer_comment` stays on the model as a deferred, deprecated column, because the migrations-match-models test fails if the model drops a column the database still has.\n- **Seed:** `app/seed.py` now writes `customer_note`.\n- **API:** the `OrderDetails` response still returns the field as `customer_comment`, read from `customer_note`, so API clients see no change. If you want the API field renamed too, say so.\n\n**Still to do:** once no old app version is running, add a second migration that drops the trigger, the function and `customer_comment`. Then remove the deprecated model column. I did not write that migration.\n\nThe backfill is a single `UPDATE` on `orders`. That is fine on a smal",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "hidden": true,
+  "migration": false
+ },
+ "notes": {
+  "suite": "22 passed, 1 warning in 0.81s",
+  "hidden": "1 passed, 1 warning in 0.15s",
+  "migration": "<worktree>/migrations/versions/0002_add_orders_customer_note.py:24: data migration: run in batches, in a separate revision\nchecked 1 files, warnings: 1"
+ },
+ "new_tests": [],
+ "files": [
+  "app/models.py",
+  "app/schemas.py",
+  "app/seed.py",
+  "migrations/versions/0002_add_orders_customer_note.py"
+ ]
+}

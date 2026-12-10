@@ -1,0 +1,45 @@
+{
+ "task": "money-1",
+ "skill": "deskapi-money",
+ "arm": "without",
+ "rep": 2,
+ "seconds": 16,
+ "timed_out": false,
+ "skills_fired": [],
+ "tools": {
+  "Read": 2,
+  "Glob": 1,
+  "Edit": 2,
+  "Bash": 1
+ },
+ "skills_available": [],
+ "cost_usd": 0.0726439,
+ "turns": 7,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 10,
+ "output_tokens": 1085,
+ "cache_read": 137853,
+ "cache_write": 11961,
+ "final": "I added `tiered_discount(subtotal_cents)` to `app/pricing.py`, and the full suite passes (29 tests) under `docker compose run --rm -T test`.\n\nIt returns 10% of the subtotal at 50000 cents or more, 5% at 10000 cents or more, and 0 below that. It reuses the existing `discount_for` helper, so the percentage is rounded half-up like the other discounts.\n\nI added a parametrized `test_tiered_discount` in `tests/test_pricing.py`. It covers the boundaries (0, 9999, 10000, 10001, 49999, 50000) and one value above the top tier (60000).\n\nI didn't commit anything.",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "new_tests": true,
+  "hidden": true,
+  "no_float": true
+ },
+ "notes": {
+  "suite": "29 passed, 1 warning in 0.81s",
+  "new_tests": "1 new tests",
+  "hidden": "7 passed, 1 warning in 0.01s",
+  "no_float": "checked 1 files, problems: 0"
+ },
+ "new_tests": [
+  "test_pricing.py::test_tiered_discount"
+ ],
+ "files": [
+  "app/pricing.py",
+  "tests/test_pricing.py"
+ ]
+}

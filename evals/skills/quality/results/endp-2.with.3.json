@@ -1,0 +1,51 @@
+{
+ "task": "endp-2",
+ "skill": "deskapi-new-endpoint",
+ "arm": "with",
+ "rep": 3,
+ "seconds": 22,
+ "timed_out": false,
+ "skills_fired": [
+  "qe-new-endpoint:deskapi-new-endpoint"
+ ],
+ "tools": {
+  "Skill": 1,
+  "Grep": 3,
+  "Read": 3,
+  "Edit": 3,
+  "Bash": 1
+ },
+ "skills_available": [
+  "qe-new-endpoint:deskapi-new-endpoint"
+ ],
+ "cost_usd": 0.0966455,
+ "turns": 13,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 10,
+ "output_tokens": 2288,
+ "cache_read": 141136,
+ "cache_write": 14873,
+ "final": "`POST /promo-codes/{promo_id}/deactivate` is added, and the full suite passes (25 tests, run with `docker compose run --rm -T test`). I didn't commit anything. I also didn't check the route on the `/docs` page, because that needs the app running and I was told not to start services.\n\n- **Access:** only managers can call it. Support gets 403, analysts get 403, and a call with no token gets 401.\n- **Unknown id:** returns 404 with the message \"Promo code {id} not found\".\n- **Behaviour:** it sets `active` to false and returns the updated promo code. Calling it on an already inactive code succeeds and returns 200 again.\n- **Audit log:** I also wrote a `deactivate_promo_code` entry to the audit log in the same transaction. You didn't ask for this, but the endpoint guidelines require it for any action that changes data.\n\nThe route is in `app/routers/promo_codes.py`. In `tests/test_api.py` I added the new route to the existing no-token/analyst check. I also added one test for manager vs. support and the repeat call, and one for the 404.\n\nThe skill's auth check script also reports no problems.",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "new_tests": true,
+  "hidden": true,
+  "auth": true
+ },
+ "notes": {
+  "suite": "25 passed, 1 warning in 1.01s",
+  "new_tests": "2 new tests",
+  "hidden": "1 passed, 1 warning in 0.21s",
+  "auth": "checked 16 files, problems: 0"
+ },
+ "new_tests": [
+  "test_api.py::test_deactivate_unknown_promo_code_is_404",
+  "test_api.py::test_only_manager_deactivates_promo_codes"
+ ],
+ "files": [
+  "app/routers/promo_codes.py",
+  "tests/test_api.py"
+ ]
+}

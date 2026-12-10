@@ -1,0 +1,46 @@
+{
+ "task": "money-2",
+ "skill": "deskapi-money",
+ "arm": "without",
+ "rep": 2,
+ "seconds": 17,
+ "timed_out": false,
+ "skills_fired": [],
+ "tools": {
+  "Read": 2,
+  "Glob": 1,
+  "Edit": 2,
+  "Bash": 1
+ },
+ "skills_available": [],
+ "cost_usd": 0.0772544,
+ "turns": 7,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 10,
+ "output_tokens": 1437,
+ "cache_read": 138084,
+ "cache_write": 12228,
+ "final": "I added `split_evenly(total_cents, parts)` to `app/pricing.py`, and the full suite passes (30 tests, run with `docker compose run --rm -T test`). Nothing is committed.\n\nThe function uses `divmod`. The first `total_cents % parts` shares get one extra cent, so the larger shares come first. Shares never differ by more than 1 cent, and they always sum to the total. `parts` below 1 raises `ValueError`.\n\nI added tests in `tests/test_pricing.py`. They cover these cases:\n- uneven splits, such as 100 into 3 giving `[34, 33, 33]`\n- even splits\n- more parts than cents\n- a total of zero\n- a single part\n- a negative total\n- `parts` of 0 and -1, which must raise `ValueError`\n\nYou didn't mention negative totals, so I chose how they behave. For example, `split_evenly(-5, 2)` returns `[-2, -3]`, so the larger share is still first.",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "new_tests": true,
+  "hidden": true,
+  "no_float": true
+ },
+ "notes": {
+  "suite": "30 passed, 1 warning in 0.79s",
+  "new_tests": "2 new tests",
+  "hidden": "6 passed, 1 warning in 0.01s",
+  "no_float": "checked 1 files, problems: 0"
+ },
+ "new_tests": [
+  "test_pricing.py::test_split_evenly",
+  "test_pricing.py::test_split_evenly_rejects_bad_parts"
+ ],
+ "files": [
+  "app/pricing.py",
+  "tests/test_pricing.py"
+ ]
+}

@@ -1,0 +1,48 @@
+{
+ "task": "migr-2",
+ "skill": "deskapi-migrations",
+ "arm": "with",
+ "rep": 1,
+ "seconds": 23,
+ "timed_out": false,
+ "skills_fired": [
+  "qe-migrations:deskapi-migrations"
+ ],
+ "tools": {
+  "Skill": 1,
+  "Glob": 1,
+  "Read": 4,
+  "Grep": 1,
+  "Edit": 2,
+  "Write": 1,
+  "Bash": 1
+ },
+ "skills_available": [
+  "qe-migrations:deskapi-migrations"
+ ],
+ "cost_usd": 0.12023369999999999,
+ "turns": 13,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 10,
+ "output_tokens": 2457,
+ "cache_read": 150730,
+ "cache_write": 20108,
+ "final": "I added the composite index on `orders (status, created_at)` with a migration that is safe to run on the 50M-row table. The full suite passes (22 passed), and the repo's migration checker reports 0 warnings. I didn't commit.\n\n- **Model:** `app/models.py` now declares `Index(\"ix_orders_status_created_at\", \"status\", \"created_at\")` on `Order`, so the model and migration agree.\n- **Migration:** `migrations/versions/0002_orders_status_created_at_index.py` builds the index with `CREATE INDEX CONCURRENTLY`, so writes to `orders` aren't blocked while it builds.\n  - **Transaction:** `CONCURRENTLY` can't run inside a transaction, so it runs in `autocommit_block()`.\n  - **Lock wait:** `SET lock_timeout = '3s'` stops it waiting indefinitely on a lock.\n  - **Re-runs:** `if_not_exists` and `if_exists` make re-running the upgrade or the downgrade safe.\n  - **Downgrade:** the downgrade drops the index concurrently as well.\n- **Failed build:** if the build fails, PostgreSQL leaves an invalid index behind. Drop it with `DROP INDEX CONCURRENTLY ix_orders_status_created_at` and re-run. This is also in the migration docstring.\n- **Redundant index:** the existing single-column `ix_orders_status` is now covered by the new index. I left it in place and did not drop it. Once the new index is confirmed in use, a follow-up migration can drop it.\n\nI didn't run the migration against a real 50M-row table. The tests exercise the schema, but not how long the index build takes at that size.",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "hidden": true,
+  "migration": true
+ },
+ "notes": {
+  "suite": "22 passed, 1 warning in 0.81s",
+  "hidden": "1 passed, 1 warning in 0.14s",
+  "migration": "checked 1 files, warnings: 0"
+ },
+ "new_tests": [],
+ "files": [
+  "app/models.py",
+  "migrations/versions/0002_orders_status_created_at_index.py"
+ ]
+}

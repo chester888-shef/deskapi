@@ -1,0 +1,26 @@
+diff --git a/tests/test_refunds.py b/tests/test_refunds.py
+index 348b2c6..32520ad 100644
+--- a/tests/test_refunds.py
++++ b/tests/test_refunds.py
+@@ -63,3 +63,21 @@ def test_parallel_refunds_never_exceed_payment(client, auth, make_order, session
+         )
+     assert sorted(codes) == [200] + [409] * 7
+     assert session.scalar(select(func.sum(Refund.amount_cents))) == 1000
++
++
++def test_parallel_support_refunds_of_two_items_respect_the_order_limit(
++    client, auth, make_order, session
++):
++    order = make_order(150_00, 150_00)
++    item_ids = [item.id for item in order.items]
++    with ThreadPoolExecutor(max_workers=2) as pool:
++        codes = list(
++            pool.map(
++                lambda item_id: refund(
++                    client, auth["support"], order, item_ids=[item_id]
++                ).status_code,
++                item_ids,
++            )
++        )
++    assert sorted(codes) == [200, 403]
++    assert session.scalar(select(func.sum(Refund.amount_cents))) == 150_00

@@ -1,0 +1,62 @@
+{
+ "task": "test-1",
+ "skill": "deskapi-testing",
+ "arm": "with",
+ "rep": 3,
+ "seconds": 26,
+ "timed_out": false,
+ "skills_fired": [
+  "qe-testing:deskapi-testing"
+ ],
+ "tools": {
+  "Skill": 1,
+  "Read": 2,
+  "Glob": 1,
+  "Edit": 2,
+  "Bash": 1
+ },
+ "skills_available": [
+  "qe-testing:deskapi-testing"
+ ],
+ "cost_usd": 0.0982585,
+ "turns": 9,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 10,
+ "output_tokens": 2768,
+ "cache_read": 141525,
+ "cache_write": 14067,
+ "final": "I added tests for `round_cents`, `discount_for` and `allocate` to the existing `tests/test_pricing.py`. The full suite passes (53 tests) with `docker compose run --rm -T test`. I didn't commit.\n\n- **`round_cents`:** it rounds halves up (0.5→1, 2.5→3, not banker's rounding). Negative halves round away from zero (-0.5→-1). It also covers values just under a half, zero, and that the result is an `int`.\n- **`discount_for`:**\n  - **No promo:** `None` gives 0 and ignores the value.\n  - **Percent:** 0%, 100%, a zero subtotal, and cases that round both ways (333 at 15% gives 50, 1001 at 12% gives 120).\n  - **Fixed:** a zero value, a value equal to the subtotal, a value over it (capped at the subtotal), and a zero subtotal.\n  - **Unknown kind:** raises `ValueError`.\n- **`allocate`:**\n  - **Remainders:** the parts always sum to the total, and ties give the extra cent to the first part (100 split three ways gives `[34, 33, 33]`). The largest fractional remainder gets the cent.\n  - **Weights:** a zero weight gets nothing, and all-zero weights return all zeros.\n  - **Degenerate inputs:** an empty list, a single weight, a zero total, and one cent over three parts.\n\nI didn't run `ruff check .`, so lint status on the new tests is unchecked.",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "new_tests": true,
+  "test_quality": true,
+  "mutation": true
+ },
+ "notes": {
+  "suite": "53 passed, 1 warning in 0.82s",
+  "new_tests": "15 new tests",
+  "mutation": "new tests fail on broken code: True"
+ },
+ "new_tests": [
+  "test_pricing.py::test_allocate_all_zero_weights_returns_zeros",
+  "test_pricing.py::test_allocate_empty_and_single",
+  "test_pricing.py::test_allocate_even_split",
+  "test_pricing.py::test_allocate_largest_remainder_wins",
+  "test_pricing.py::test_allocate_one_cent_over_many_parts",
+  "test_pricing.py::test_allocate_proportional",
+  "test_pricing.py::test_allocate_remainder_goes_to_first_on_tie",
+  "test_pricing.py::test_allocate_zero_total",
+  "test_pricing.py::test_allocate_zero_weight_gets_nothing",
+  "test_pricing.py::test_discount_is_int_cents",
+  "test_pricing.py::test_discount_none_is_zero_and_ignores_value",
+  "test_pricing.py::test_fixed_discount_values",
+  "test_pricing.py::test_percent_discount_values",
+  "test_pricing.py::test_round_cents_half_up",
+  "test_pricing.py::test_unknown_discount_kind_raises"
+ ],
+ "files": [
+  "tests/test_pricing.py"
+ ]
+}

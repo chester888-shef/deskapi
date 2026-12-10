@@ -1,0 +1,52 @@
+diff --git a/app/routers/promo_codes.py b/app/routers/promo_codes.py
+index e4f6280..5b4df50 100644
+--- a/app/routers/promo_codes.py
++++ b/app/routers/promo_codes.py
+@@ -22,3 +22,16 @@ def create_promo_code(body: PromoCodeCreate, session: DbSession, user: Manager,
+     )
+     session.commit()
+     return promo
++
++
++@router.post("/{promo_id}/deactivate", response_model=PromoCodeOut)
++def deactivate_promo_code(promo_id: int, session: DbSession, user: Manager, channel: Channel):
++    promo = session.get(PromoCode, promo_id)
++    if promo is None:
++        raise HTTPException(404, f"Promo code {promo_id} not found")
++    promo.active = False
++    audit.record(
++        session, user, channel, "deactivate_promo_code", "promo_code", promo.id, code=promo.code
++    )
++    session.commit()
++    return promo
+diff --git a/tests/test_api.py b/tests/test_api.py
+index 38eb4e5..7a95287 100644
+--- a/tests/test_api.py
++++ b/tests/test_api.py
+@@ -11,6 +11,7 @@ WRITES = [
+     ("/orders/1/refunds", {"reason": "test"}),
+     ("/orders/1/resend-receipt", None),
+     ("/promo-codes", {"code": "ABC", "kind": "percent", "value": 5}),
++    ("/promo-codes/1/deactivate", None),
+ ]
+ 
+ 
+@@ -27,6 +28,18 @@ def test_only_manager_creates_promo_codes(client, auth):
+     assert client.post("/promo-codes", json=body, headers=auth["manager"]).status_code == 409
+ 
+ 
++def test_only_manager_deactivates_promo_codes(client, auth):
++    body = {"code": "WINTER", "kind": "percent", "value": 10}
++    promo = client.post("/promo-codes", json=body, headers=auth["manager"]).json()
++    url = f"/promo-codes/{promo['id']}/deactivate"
++    assert promo["active"] is True
++    assert client.post(url, headers=auth["support"]).status_code == 403
++    response = client.post(url, headers=auth["manager"])
++    assert response.status_code == 200
++    assert response.json()["active"] is False
++    assert client.post("/promo-codes/999999/deactivate", headers=auth["manager"]).status_code == 404
++
++
+ def test_search_filters_and_paginates(client, auth, make_order):
+     for _ in range(3):
+         make_order(500)

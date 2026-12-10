@@ -1,0 +1,52 @@
+diff --git a/app/models.py b/app/models.py
+index b71e4a5..3c502ae 100644
+--- a/app/models.py
++++ b/app/models.py
+@@ -7,6 +7,7 @@ from sqlalchemy import (
+     CheckConstraint,
+     DateTime,
+     ForeignKey,
++    Integer,
+     MetaData,
+     String,
+     Text,
+@@ -70,6 +71,7 @@ class Order(Base):
+     subtotal_cents: Mapped[int] = mapped_column(BigInteger)
+     discount_cents: Mapped[int] = mapped_column(BigInteger)
+     total_cents: Mapped[int] = mapped_column(BigInteger)
++    priority: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+     promo_code_id: Mapped[int | None] = mapped_column(ForeignKey("promo_codes.id"))
+     created_at: Mapped[datetime] = mapped_column(server_default=func.now(), index=True)
+ 
+
+--- new file migrations/versions/0002_add_orders_priority.py
+"""add orders.priority
+
+Constant server_default on PostgreSQL 11+ is a metadata-only change (no table
+rewrite), so this is safe on a 50M-row table. lock_timeout keeps the brief
+ACCESS EXCLUSIVE lock from queueing behind long transactions and stalling traffic.
+
+Revision ID: 0002
+Revises: 0001
+"""
+
+import sqlalchemy as sa
+from alembic import op
+
+revision = "0002"
+down_revision = "0001"
+branch_labels = None
+depends_on = None
+
+
+def upgrade() -> None:
+    op.execute("SET lock_timeout = '3s'")
+    op.add_column(
+        "orders",
+        sa.Column("priority", sa.Integer(), nullable=False, server_default="0"),
+    )
+
+
+def downgrade() -> None:
+    op.execute("SET lock_timeout = '3s'")
+    op.drop_column("orders", "priority")

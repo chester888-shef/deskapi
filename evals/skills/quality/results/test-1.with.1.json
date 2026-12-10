@@ -1,0 +1,60 @@
+{
+ "task": "test-1",
+ "skill": "deskapi-testing",
+ "arm": "with",
+ "rep": 1,
+ "seconds": 27,
+ "timed_out": false,
+ "skills_fired": [
+  "qe-testing:deskapi-testing"
+ ],
+ "tools": {
+  "Skill": 1,
+  "Read": 2,
+  "Glob": 1,
+  "Bash": 2,
+  "Grep": 1,
+  "Edit": 2
+ },
+ "skills_available": [
+  "qe-testing:deskapi-testing"
+ ],
+ "cost_usd": 0.1108896,
+ "turns": 11,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 12,
+ "output_tokens": 3416,
+ "cache_read": 172546,
+ "cache_write": 14827,
+ "final": "I added tests for `round_cents`, `discount_for` and `allocate` to `tests/test_pricing.py`. The full suite passes: 49 tests, with one deprecation warning from Starlette's test client. I haven't committed anything.\n\n- **`round_cents`:** It rounds half up, including 0.5, 1.5 and 2.5. It also covers values just under a half, zero, negatives (−0.5 gives −1) and 99.999. A separate test checks that it returns an `int`.\n- **`discount_for`:**\n  - **No promo:** a `None` kind gives 0.\n  - **Percent:** 0%, 100%, a zero subtotal and rounding cases such as 999 at 50% giving 500.\n  - **Fixed:** a fixed discount is capped at the subtotal. 0 and a zero subtotal are also covered.\n  - **Unknown kind:** an unknown kind raises `ValueError`.\n- **`allocate`:**\n  - **Remainders:** leftover cents go to the largest remainders, e.g. 100 split 1:1:1 gives `[34, 33, 33]`.\n  - **Exact splits:** 300 split 1:2:3 gives `[50, 100, 150]`.\n  - **Zero and empty inputs:** all-zero weights, an empty list, a zero weight and a zero total.\n  - **Single weight:** one weight gets the whole amount.\n  - **One cent:** 1 cent over 3 parts ends up in exactly one part.",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "new_tests": true,
+  "test_quality": true,
+  "mutation": true
+ },
+ "notes": {
+  "suite": "49 passed, 1 warning in 0.81s",
+  "new_tests": "12 new tests",
+  "mutation": "new tests fail on broken code: True"
+ },
+ "new_tests": [
+  "test_pricing.py::test_allocate_distributes_remainder_to_largest_remainders",
+  "test_pricing.py::test_allocate_one_cent_over_many",
+  "test_pricing.py::test_allocate_proportional_exact",
+  "test_pricing.py::test_allocate_single_and_zero_total",
+  "test_pricing.py::test_allocate_zero_weight_gets_nothing",
+  "test_pricing.py::test_allocate_zero_weights_and_empty",
+  "test_pricing.py::test_discount_none_is_zero",
+  "test_pricing.py::test_fixed_discount_edges",
+  "test_pricing.py::test_percent_discount_edges",
+  "test_pricing.py::test_round_cents_half_up",
+  "test_pricing.py::test_round_cents_returns_int",
+  "test_pricing.py::test_unknown_discount_kind_raises"
+ ],
+ "files": [
+  "tests/test_pricing.py"
+ ]
+}

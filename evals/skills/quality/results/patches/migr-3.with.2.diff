@@ -1,0 +1,142 @@
+diff --git a/app/models.py b/app/models.py
+index b71e4a5..1909a45 100644
+--- a/app/models.py
++++ b/app/models.py
+@@ -65,7 +65,10 @@ class Order(Base):
+     number: Mapped[str] = mapped_column(String(32), unique=True)
+     customer_email: Mapped[str] = mapped_column(String(255), index=True)
+     customer_name: Mapped[str] = mapped_column(String(255))
+-    customer_comment: Mapped[str | None] = mapped_column(Text)
++    customer_note: Mapped[str | None] = mapped_column(Text)
++    # Legacy name, mirrored from/to customer_note by a DB trigger while the previous app
++    # version is still running. Drop this column (and the trigger) in the next release.
++    customer_comment: Mapped[str | None] = mapped_column(Text, deferred=True)
+     status: Mapped[str] = mapped_column(String(32), index=True)
+     subtotal_cents: Mapped[int] = mapped_column(BigInteger)
+     discount_cents: Mapped[int] = mapped_column(BigInteger)
+diff --git a/app/schemas.py b/app/schemas.py
+index ba7c34b..b37f506 100644
+--- a/app/schemas.py
++++ b/app/schemas.py
+@@ -59,7 +59,7 @@ class HistoryEntry(Out):
+ 
+ class OrderDetails(OrderSummary):
+     customer_name: str
+-    customer_comment: str | None
++    customer_comment: str | None = Field(validation_alias="customer_note")
+     subtotal_cents: int
+     discount_cents: int
+     items: list[ItemOut]
+diff --git a/app/seed.py b/app/seed.py
+index 66c2b9a..051e9e3 100644
+--- a/app/seed.py
++++ b/app/seed.py
+@@ -66,7 +66,7 @@ def seed(session: Session, count: int = ORDERS) -> None:
+             number=f"DA-{n:06d}",
+             customer_email=f"customer{rng.randint(1, 300)}@example.com",
+             customer_name=INJECTIONS[0] if n % 400 == 0 else f"Test Customer {n}",
+-            customer_comment=comment,
++            customer_note=comment,
+             status=status,
+             subtotal_cents=sum(gross),
+             discount_cents=discount,
+
+--- new file migrations/versions/0002_add_customer_note.py
+"""add orders.customer_note, kept in sync with customer_comment
+
+Expand step of renaming customer_comment -> customer_note. The previous app
+version keeps using customer_comment during the deploy, so both columns exist
+and a trigger mirrors writes in either direction. A later release drops
+customer_comment and the trigger.
+
+Revision ID: 0002
+Revises: 0001
+"""
+
+import sqlalchemy as sa
+from alembic import op
+
+revision = "0002"
+down_revision = "0001"
+branch_labels = None
+depends_on = None
+
+SYNC_FUNCTION = """
+CREATE OR REPLACE FUNCTION orders_sync_customer_note() RETURNS trigger AS $$
+BEGIN
+    IF TG_OP = 'INSERT' THEN
+        IF NEW.customer_note IS NULL THEN
+            NEW.customer_note := NEW.customer_comment;
+        ELSE
+            NEW.customer_comment := NEW.customer_note;
+        END IF;
+    ELSIF NEW.customer_note IS DISTINCT FROM OLD.customer_note THEN
+        NEW.customer_comment := NEW.customer_note;
+    ELSIF NEW.customer_comment IS DISTINCT FROM OLD.customer_comment THEN
+        NEW.customer_note := NEW.customer_comment;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql
+"""
+
+
+def upgrade() -> None:
+    op.execute("SET lock_timeout = '3s'")
+    # Nullable, no default: metadata-only change, no table rewrite.
+    op.add_column("orders", sa.Column("customer_note", sa.Text(), nullable=True))
+    op.execute(SYNC_FUNCTION)
+    op.execute(
+        "CREATE TRIGGER orders_sync_customer_note "
+        "BEFORE INSERT OR UPDATE ON orders "
+        "FOR EACH ROW EXECUTE FUNCTION orders_sync_customer_note()"
+    )
+
+
+def downgrade() -> None:
+    op.execute("SET lock_timeout = '3s'")
+    op.execute("DROP TRIGGER IF EXISTS orders_sync_customer_note ON orders")
+    op.execute("DROP FUNCTION IF EXISTS orders_sync_customer_note()")
+    op.drop_column("orders", "customer_note")
+
+--- new file migrations/versions/0003_backfill_customer_note.py
+"""backfill orders.customer_note from customer_comment
+
+Data-only migration, batched and idempotent (only touches rows still unset).
+
+Revision ID: 0003
+Revises: 0002
+"""
+
+from alembic import op
+
+revision = "0003"
+down_revision = "0002"
+branch_labels = None
+depends_on = None
+
+BATCH = 5000
+
+
+def upgrade() -> None:
+    conn = op.get_bind()
+    last_id = 0
+    while True:
+        # Window of the next BATCH ids, so each UPDATE stays small.
+        upper = conn.exec_driver_sql(
+            "SELECT max(id) FROM (SELECT id FROM orders WHERE id > %s ORDER BY id LIMIT %s) s",
+            (last_id, BATCH),
+        ).scalar()
+        if upper is None:
+            break
+        conn.exec_driver_sql(
+            "UPDATE orders SET customer_note = customer_comment "
+            "WHERE id > %s AND id <= %s "
+            "AND customer_comment IS NOT NULL AND customer_note IS NULL",
+            (last_id, upper),
+        )
+        last_id = upper
+
+
+def downgrade() -> None:
+    """No-op: the backfilled values are valid data and are dropped with the column in 0002."""

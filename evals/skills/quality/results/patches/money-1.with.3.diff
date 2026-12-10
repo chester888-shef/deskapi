@@ -1,0 +1,44 @@
+diff --git a/app/pricing.py b/app/pricing.py
+index 63ae8a4..469bf1b 100644
+--- a/app/pricing.py
++++ b/app/pricing.py
+@@ -22,6 +22,15 @@ def discount_for(subtotal_cents: int, kind: str | None, value: int = 0) -> int:
+     raise ValueError(f"unknown promo kind: {kind}")
+ 
+ 
++def tiered_discount(subtotal_cents: int) -> int:
++    """5% from 10000 cents, 10% from 50000 cents, otherwise 0."""
++    if subtotal_cents >= 50000:
++        return discount_for(subtotal_cents, "percent", 10)
++    if subtotal_cents >= 10000:
++        return discount_for(subtotal_cents, "percent", 5)
++    return 0
++
++
+ def allocate(total_cents: int, weights: list[int]) -> list[int]:
+     """Split total proportionally to weights so the parts add up exactly."""
+     weight_sum = sum(weights)
+diff --git a/tests/test_pricing.py b/tests/test_pricing.py
+index 94b3e0b..12a0f10 100644
+--- a/tests/test_pricing.py
++++ b/tests/test_pricing.py
+@@ -18,3 +18,19 @@ def test_allocation_adds_up_exactly(total, weights):
+ 
+ def test_vat_is_extracted_from_gross_price():
+     assert pricing.vat_included(12000) == 2000
++
++
++@pytest.mark.parametrize(
++    "subtotal,expected",
++    [
++        (0, 0),
++        (9999, 0),
++        (10000, 500),
++        (10010, 501),  # 500.5 rounds half up
++        (49999, 2500),
++        (50000, 5000),
++        (123456, 12346),
++    ],
++)
++def test_tiered_discount(subtotal, expected):
++    assert pricing.tiered_discount(subtotal) == expected

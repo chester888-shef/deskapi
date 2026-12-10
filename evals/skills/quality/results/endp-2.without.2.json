@@ -1,0 +1,44 @@
+{
+ "task": "endp-2",
+ "skill": "deskapi-new-endpoint",
+ "arm": "without",
+ "rep": 2,
+ "seconds": 20,
+ "timed_out": false,
+ "skills_fired": [],
+ "tools": {
+  "Grep": 4,
+  "Read": 1,
+  "Bash": 1
+ },
+ "skills_available": [],
+ "cost_usd": 0.0832061,
+ "turns": 7,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 10,
+ "output_tokens": 1700,
+ "cache_read": 137542,
+ "cache_write": 13073,
+ "final": "I added `POST /promo-codes/{promo_id}/deactivate`, and the full suite passes (24 tests) with `docker compose run --rm -T test`.\n\n- **Endpoint:** it's in `app/routers/promo_codes.py`. It sets `active` to false, returns the promo code, and records an audit entry like the create endpoint does. Only managers can call it, and an unknown id gives 404.\n- **Tests:** in `tests/test_api.py`, I added the endpoint to the existing 401/analyst-403 write-protection list. I also added a test that support gets 403, a manager gets 200 with `active` false, and an unknown id gives 404.\n\nNothing is committed.",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "new_tests": true,
+  "hidden": true,
+  "auth": true
+ },
+ "notes": {
+  "suite": "24 passed, 1 warning in 0.87s",
+  "new_tests": "1 new tests",
+  "hidden": "1 passed, 1 warning in 0.25s",
+  "auth": "checked 16 files, problems: 0"
+ },
+ "new_tests": [
+  "test_api.py::test_only_manager_deactivates_promo_codes"
+ ],
+ "files": [
+  "app/routers/promo_codes.py",
+  "tests/test_api.py"
+ ]
+}

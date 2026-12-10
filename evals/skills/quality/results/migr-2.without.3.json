@@ -1,0 +1,39 @@
+{
+ "task": "migr-2",
+ "skill": "deskapi-migrations",
+ "arm": "without",
+ "rep": 3,
+ "seconds": 25,
+ "timed_out": false,
+ "skills_fired": [],
+ "tools": {
+  "Bash": 5,
+  "bash_placeholder": 1
+ },
+ "skills_available": [],
+ "cost_usd": 0.11320480000000001,
+ "turns": 7,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 14,
+ "output_tokens": 1872,
+ "cache_read": 218746,
+ "cache_write": 18111,
+ "final": "I added the composite index on `orders (status, created_at)`, and the full suite passes (22 tests via `docker compose run --rm -T test`). I haven't run the migration against a large table, so I haven't timed the real build. Nothing is committed.\n\n- **Migration:** `migrations/versions/0002_orders_status_created_at_index.py` runs `CREATE INDEX CONCURRENTLY IF NOT EXISTS ix_orders_status_created_at ON orders (status, created_at)`. The concurrent build avoids a long write lock on 50M rows, so the service stays up. It runs outside a transaction, since Postgres doesn't allow `CONCURRENTLY` inside one. The downgrade uses `DROP INDEX CONCURRENTLY IF EXISTS`.\n- **Model:** I declared the same index on `Order` in `app/models.py`. The existing test that compares migrations to the models needs it.\n\nThings to know before production:\n- **Failed builds:** if a concurrent build fails, Postgres leaves an INVALID index with the same name. Drop it with `DROP INDEX CONCURRENTLY ix_orders_status_created_at` and re-run. `IF NOT EXISTS` would otherwise skip over the broken one.\n- **Duration:** the build will take a while and add I/O load, so run it off-peak. Set a `lock_timeout` on the migration session if you want it to fail fast rather than queue behind long transactions.\n- **Redundant index:** the existing single-column `ix_orders_status` is now mostly covered by the new index. I left it in place, and you can drop it in a later migration to save write overhead.\n- **Deploy order:** `compose.yaml` ",
+ "checks": {
+  "suite": true,
+  "lint": false,
+  "hidden": true,
+  "migration": false
+ },
+ "notes": {
+  "suite": "22 passed, 1 warning in 0.85s",
+  "hidden": "1 passed, 1 warning in 0.16s",
+  "migration": "<worktree>/migrations/versions/0002_orders_status_created_at_index.py:24: SQL built at run time: check by hand\nchecked 1 files, warnings: 1"
+ },
+ "new_tests": [],
+ "files": [
+  "app/models.py",
+  "migrations/versions/0002_orders_status_created_at_index.py"
+ ]
+}

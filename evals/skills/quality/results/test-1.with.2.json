@@ -1,0 +1,62 @@
+{
+ "task": "test-1",
+ "skill": "deskapi-testing",
+ "arm": "with",
+ "rep": 2,
+ "seconds": 34,
+ "timed_out": false,
+ "skills_fired": [
+  "qe-testing:deskapi-testing"
+ ],
+ "tools": {
+  "Skill": 1,
+  "Read": 2,
+  "Glob": 1,
+  "Edit": 3,
+  "Bash": 1
+ },
+ "skills_available": [
+  "qe-testing:deskapi-testing"
+ ],
+ "cost_usd": 0.11426380000000001,
+ "turns": 10,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 12,
+ "output_tokens": 3628,
+ "cache_read": 175798,
+ "cache_write": 15060,
+ "final": "I added the tests to `tests/test_pricing.py`, and the full suite passes (77 passed). I haven't committed anything.\n\n- **`round_cents`:** it rounds halves up (0.5→1, 2.5→3, not banker's rounding) and rounds negative halves away from zero. Values just under a half round down, and the result is an `int`.\n- **`discount_for`:**\n  - No promo gives 0.\n  - Percent discounts at 0%, 100%, 33% and 12% give the expected cents. A 1-cent subtotal at 50% rounds up to 1 and at 49% gives 0, and a zero subtotal gives 0.\n  - Fixed discounts at 0, equal to the subtotal, and over the subtotal are capped at the subtotal.\n  - An unknown promo kind raises `ValueError`.\n  - A 100% percent promo or a very large fixed promo never takes more than the subtotal.\n- **`allocate`:** the leftover cents go to the largest remainders (`[34, 33, 33]`, `[3, 7]`). Exact splits, zero weights, all-zero weights, empty or single weights, and a zero total are covered. A parametrized property check confirms the parts sum exactly to the total, have the right length and are never negative.\n\nI did not test two cases where I think the current code is wrong. `discount_for` doesn't limit a percent above 100, so 150% gives a discount larger than the subtotal. It also doesn't reject a negative fixed value, so a fixed `-5` gives a negative discount. If either should be validated, say so and I'll add tests along with a fix.",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "new_tests": true,
+  "test_quality": true,
+  "mutation": true
+ },
+ "notes": {
+  "suite": "77 passed, 1 warning in 0.87s",
+  "new_tests": "15 new tests",
+  "mutation": "new tests fail on broken code: True"
+ },
+ "new_tests": [
+  "test_pricing.py::test_allocate_all_zero_weights_returns_zeros",
+  "test_pricing.py::test_allocate_distributes_remainder_to_largest_fraction",
+  "test_pricing.py::test_allocate_empty_and_single",
+  "test_pricing.py::test_allocate_exact_split_has_no_remainder",
+  "test_pricing.py::test_allocate_is_exact_and_non_negative",
+  "test_pricing.py::test_allocate_one_cent_goes_to_single_party",
+  "test_pricing.py::test_allocate_zero_total",
+  "test_pricing.py::test_allocate_zero_weight_gets_nothing",
+  "test_pricing.py::test_discount_never_leaves_negative_total",
+  "test_pricing.py::test_fixed_discount_values",
+  "test_pricing.py::test_no_promo_means_no_discount",
+  "test_pricing.py::test_percent_discount_values",
+  "test_pricing.py::test_round_cents_half_up",
+  "test_pricing.py::test_round_cents_returns_int",
+  "test_pricing.py::test_unknown_promo_kind_raises"
+ ],
+ "files": [
+  "tests/test_pricing.py"
+ ]
+}

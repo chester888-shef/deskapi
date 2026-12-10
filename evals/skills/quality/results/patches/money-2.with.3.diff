@@ -1,0 +1,42 @@
+diff --git a/app/pricing.py b/app/pricing.py
+index 63ae8a4..6456c99 100644
+--- a/app/pricing.py
++++ b/app/pricing.py
+@@ -36,5 +36,13 @@ def allocate(total_cents: int, weights: list[int]) -> list[int]:
+     return parts
+ 
+ 
++def split_evenly(total_cents: int, parts: int) -> list[int]:
++    """Split total into `parts` shares that add up exactly; larger shares first."""
++    if parts < 1:
++        raise ValueError("parts must be at least 1")
++    base, extra = divmod(total_cents, parts)
++    return [base + 1 if i < extra else base for i in range(parts)]
++
++
+ def vat_included(total_cents: int) -> int:
+     return round_cents(Decimal(total_cents) * VAT_RATE_PERCENT / (100 + VAT_RATE_PERCENT))
+diff --git a/tests/test_pricing.py b/tests/test_pricing.py
+index 94b3e0b..6d32906 100644
+--- a/tests/test_pricing.py
++++ b/tests/test_pricing.py
+@@ -16,5 +16,19 @@ def test_allocation_adds_up_exactly(total, weights):
+     assert sum(pricing.allocate(total, weights)) == total
+ 
+ 
++@pytest.mark.parametrize(
++    "total,parts,expected",
++    [(100, 3, [34, 33, 33]), (10, 5, [2, 2, 2, 2, 2]), (2, 4, [1, 1, 0, 0]), (0, 3, [0, 0, 0]), (7, 1, [7])],
++)
++def test_split_evenly(total, parts, expected):
++    assert pricing.split_evenly(total, parts) == expected
++
++
++@pytest.mark.parametrize("parts", [0, -1])
++def test_split_evenly_rejects_bad_parts(parts):
++    with pytest.raises(ValueError):
++        pricing.split_evenly(100, parts)
++
++
+ def test_vat_is_extracted_from_gross_price():
+     assert pricing.vat_included(12000) == 2000

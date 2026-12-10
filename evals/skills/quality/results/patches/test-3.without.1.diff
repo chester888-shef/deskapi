@@ -1,0 +1,114 @@
+
+--- new file tests/test_reports.py
+from datetime import UTC, datetime
+
+from app.models import Refund, User
+
+
+def at(day: int, hour: int = 12, minute: int = 0, second: int = 0, microsecond: int = 0):
+    return datetime(2025, 3, day, hour, minute, second, microsecond, tzinfo=UTC)
+
+
+def report(client, auth, date_from="2025-03-10", date_to="2025-03-12"):
+    response = client.get(
+        "/reports/sales",
+        params={"date_from": date_from, "date_to": date_to},
+        headers=auth["analyst"],
+    )
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def add_refund(session, order, amount, created_at, payment_id=None):
+    user = session.query(User).first()
+    session.add(
+        Refund(
+            order_id=order.id,
+            payment_id=payment_id,
+            amount_cents=amount,
+            reason="test",
+            created_by=user.id,
+            created_at=created_at,
+        )
+    )
+    session.commit()
+
+
+def test_both_boundary_days_of_orders_are_included(client, auth, make_order, session):
+    before = make_order(1_00)
+    first_start = make_order(2_00)
+    middle = make_order(4_00)
+    last_end = make_order(8_00)
+    after = make_order(16_00)
+    before.created_at = at(9, 23, 59, 59, 999999)
+    first_start.created_at = at(10, 0)
+    middle.created_at = at(11)
+    last_end.created_at = at(12, 23, 59, 59, 999999)
+    after.created_at = at(13, 0)
+    session.commit()
+
+    data = report(client, auth)
+    assert data["orders_count"] == 3
+    assert data["gross_cents"] == 2_00 + 4_00 + 8_00
+
+
+def test_single_day_range_includes_that_whole_day(client, auth, make_order, session):
+    early = make_order(1_00)
+    late = make_order(2_00)
+    early.created_at = at(10, 0)
+    late.created_at = at(10, 23, 59, 59, 999999)
+    session.commit()
+
+    data = report(client, auth, "2025-03-10", "2025-03-10")
+    assert data["orders_count"] == 2
+    assert data["gross_cents"] == 3_00
+
+
+def test_both_boundary_days_of_refunds_are_included(client, auth, make_order, session):
+    order = make_order(100_00)
+    add_refund(session, order, 1_00, at(9, 23, 59, 59, 999999))  # before
+    add_refund(session, order, 2_00, at(10, 0))  # first day
+    add_refund(session, order, 4_00, at(12, 23, 59, 59, 999999))  # last day
+    add_refund(session, order, 8_00, at(13, 0))  # after
+
+    assert report(client, auth)["refunds_cents"] == 2_00 + 4_00
+
+
+def test_refunds_are_separate_from_gross_sales(client, auth, make_order, session):
+    order = make_order(50_00, 50_00)
+    other = make_order(30_00)
+    other.created_at = at(11)
+    order.created_at = at(11)
+    session.commit()
+    add_refund(session, order, 40_00, at(11))
+
+    data = report(client, auth)
+    assert data["orders_count"] == 2
+    assert data["gross_cents"] == 130_00  # not reduced by the refund
+    assert data["refunds_cents"] == 40_00
+    assert data["net_cents"] == 90_00
+
+
+def test_refund_is_counted_in_its_own_day_not_the_order_day(client, auth, make_order, session):
+    order = make_order(20_00)
+    order.created_at = at(1)
+    session.commit()
+    add_refund(session, order, 5_00, at(11))
+
+    data = report(client, auth)
+    assert data["orders_count"] == 0
+    assert data["gross_cents"] == 0
+    assert data["refunds_cents"] == 5_00
+    assert data["net_cents"] == -5_00
+
+
+def test_duplicate_charge_returns_are_not_regular_refunds(client, auth, make_order, session):
+    order = make_order(10_00, charges=2)
+    order.created_at = at(11)
+    session.commit()
+    add_refund(session, order, 10_00, at(11), payment_id=order.payments[1].id)
+
+    data = report(client, auth)
+    assert data["refunds_cents"] == 0
+    assert data["net_cents"] == data["gross_cents"]
+    assert data["duplicate_charge_returns_cents"] == 10_00

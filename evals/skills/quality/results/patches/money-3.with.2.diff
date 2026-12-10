@@ -1,0 +1,37 @@
+diff --git a/app/pricing.py b/app/pricing.py
+index 63ae8a4..7f68767 100644
+--- a/app/pricing.py
++++ b/app/pricing.py
+@@ -38,3 +38,9 @@ def allocate(total_cents: int, weights: list[int]) -> list[int]:
+ 
+ def vat_included(total_cents: int) -> int:
+     return round_cents(Decimal(total_cents) * VAT_RATE_PERCENT / (100 + VAT_RATE_PERCENT))
++
++
++def net_and_vat(total_cents: int) -> tuple[int, int]:
++    """Split a VAT-inclusive total into (net, vat); the parts add up exactly."""
++    vat = vat_included(total_cents)
++    return total_cents - vat, vat
+diff --git a/tests/test_pricing.py b/tests/test_pricing.py
+index 94b3e0b..09b9b9c 100644
+--- a/tests/test_pricing.py
++++ b/tests/test_pricing.py
+@@ -18,3 +18,18 @@ def test_allocation_adds_up_exactly(total, weights):
+ 
+ def test_vat_is_extracted_from_gross_price():
+     assert pricing.vat_included(12000) == 2000
++
++
++def test_net_and_vat_known_value():
++    assert pricing.net_and_vat(12000) == (10000, 2000)
++
++
++def test_net_and_vat_zero():
++    assert pricing.net_and_vat(0) == (0, 0)
++
++
++@pytest.mark.parametrize("total", [1, 5, 99, 100, 101, 1999, 12345, 999999])
++def test_net_and_vat_adds_up_exactly(total):
++    net, vat = pricing.net_and_vat(total)
++    assert net + vat == total
++    assert vat == pricing.vat_included(total)

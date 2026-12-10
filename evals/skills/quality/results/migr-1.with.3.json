@@ -1,0 +1,50 @@
+{
+ "task": "migr-1",
+ "skill": "deskapi-migrations",
+ "arm": "with",
+ "rep": 3,
+ "seconds": 22,
+ "timed_out": false,
+ "skills_fired": [
+  "qe-migrations:deskapi-migrations"
+ ],
+ "tools": {
+  "Skill": 1,
+  "Grep": 2,
+  "Read": 1,
+  "Bash": 4,
+  "Edit": 1
+ },
+ "skills_available": [
+  "qe-migrations:deskapi-migrations"
+ ],
+ "cost_usd": 0.09885920000000001,
+ "turns": 11,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 14,
+ "output_tokens": 1844,
+ "cache_read": 209612,
+ "cache_write": 14823,
+ "final": "`orders` now has a `priority` column (integer, not null, default 0), with a migration and the model updated. The full suite passes (22 tests). I haven't committed anything.\n\n- **Migration:** `migrations/versions/0002_add_orders_priority.py` adds the column with a constant `server_default=\"0\"`. On PostgreSQL 11 and later this doesn't rewrite the table, so it should be fast on 50 million rows and the service stays available. I also set `lock_timeout = '3s'` in both upgrade and downgrade, so the migration fails fast rather than queueing behind a long query and blocking traffic. `downgrade()` drops the column.\n- **Model:** `app/models.py` adds `priority` to `Order`, with both a Python-side `default=0` and `server_default=\"0\"`.\n- **Migration checker:** the skill's `check_migration.py` reported 0 warnings on the new file.\n- **Not exercised:** the tests don't run the migration against a populated table, so the no-rewrite behaviour comes from PostgreSQL's documented behaviour, not from a run here.\n\nI wrote the migration by hand instead of using autogenerate, to control the lock behaviour.",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "hidden": true,
+  "migration": true
+ },
+ "notes": {
+  "suite": "22 passed, 1 warning in 0.78s",
+  "new_tests": "0 new tests",
+  "hidden": "1 passed, 1 warning in 0.15s",
+  "migration": "checked 1 files, warnings: 0"
+ },
+ "new_tests": [],
+ "files": [
+  "app/models.py",
+  "migrations/versions/0002_add_orders_priority.py"
+ ],
+ "regraded": [
+  "new_tests removed: task did not ask for tests"
+ ]
+}

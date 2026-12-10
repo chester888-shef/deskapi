@@ -1,0 +1,50 @@
+{
+ "task": "endp-2",
+ "skill": "deskapi-new-endpoint",
+ "arm": "with",
+ "rep": 2,
+ "seconds": 22,
+ "timed_out": false,
+ "skills_fired": [
+  "qe-new-endpoint:deskapi-new-endpoint"
+ ],
+ "tools": {
+  "Skill": 1,
+  "Grep": 3,
+  "Read": 3,
+  "Edit": 3,
+  "Bash": 1
+ },
+ "skills_available": [
+  "qe-new-endpoint:deskapi-new-endpoint"
+ ],
+ "cost_usd": 0.09801710000000001,
+ "turns": 13,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 12,
+ "output_tokens": 2138,
+ "cache_read": 174572,
+ "cache_write": 14754,
+ "final": "`POST /promo-codes/{promo_id}/deactivate` is added, and the full suite passes (24 tests, run with `docker compose run --rm -T test`). Nothing is committed.\n\n- **Endpoint** (`app/routers/promo_codes.py`):\n  - **Access:** it uses the `Manager` dependency, so support gets 403, analyst gets 403 and a missing token gets 401.\n  - **Behaviour:** it sets `active = False` and returns the promo code. An unknown id gives 404.\n  - **Audit:** it writes an audit record in the same transaction, as the skill's rules require.\n- **Tests** (`tests/test_api.py`):\n  - **Write matrix:** the new route is in the existing check that every write needs a token and that analyst is read-only.\n  - **New test:** `test_only_manager_deactivates_promo_codes` checks that support gets 403, a manager gets 200 with `active` false, and an unknown id gets 404.\n\nI did not run `check_auth.py` or look at `/docs`, since that would need the service running and you said not to start services.",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "new_tests": true,
+  "hidden": true,
+  "auth": true
+ },
+ "notes": {
+  "suite": "24 passed, 1 warning in 0.90s",
+  "new_tests": "1 new tests",
+  "hidden": "1 passed, 1 warning in 0.23s",
+  "auth": "checked 16 files, problems: 0"
+ },
+ "new_tests": [
+  "test_api.py::test_only_manager_deactivates_promo_codes"
+ ],
+ "files": [
+  "app/routers/promo_codes.py",
+  "tests/test_api.py"
+ ]
+}

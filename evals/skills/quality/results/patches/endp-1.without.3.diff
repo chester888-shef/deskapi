@@ -1,0 +1,98 @@
+diff --git a/app/routers/reports.py b/app/routers/reports.py
+index 8d45b88..6fde83e 100644
+--- a/app/routers/reports.py
++++ b/app/routers/reports.py
+@@ -6,11 +6,23 @@ from sqlalchemy import func, select
+ from app.auth import AnyRole, DbSession
+ from app.models import Order, Payment, Refund
+ from app.routers.orders import day_range
+-from app.schemas import SalesReport
++from app.schemas import RefundsReport, SalesReport
+ 
+ router = APIRouter(prefix="/reports", tags=["reports"])
+ 
+ 
++@router.get("/refunds", response_model=RefundsReport)
++def refunds_report(date_from: date, date_to: date, session: DbSession, user: AnyRole):
++    start = datetime.combine(date_from, time.min, UTC)
++    end = datetime.combine(date_to + timedelta(days=1), time.min, UTC)
++    count, total = session.execute(
++        select(func.count(), func.coalesce(func.sum(Refund.amount_cents), 0)).where(
++            Refund.created_at >= start, Refund.created_at < end
++        )
++    ).one()
++    return RefundsReport(count=count, total_cents=int(total))
++
++
+ @router.get("/sales", response_model=SalesReport)
+ def sales_report(date_from: date, date_to: date, session: DbSession, user: AnyRole):
+     paid = select(Payment.id).where(Payment.order_id == Order.id, Payment.status == "captured")
+diff --git a/app/schemas.py b/app/schemas.py
+index ba7c34b..e246ae3 100644
+--- a/app/schemas.py
++++ b/app/schemas.py
+@@ -113,6 +113,11 @@ class SalesReport(BaseModel):
+     duplicate_charge_returns_cents: int
+ 
+ 
++class RefundsReport(BaseModel):
++    count: int
++    total_cents: int
++
++
+ class ReservationOut(BaseModel):
+     id: int
+     order_id: int | None
+diff --git a/tests/test_refunds.py b/tests/test_refunds.py
+index 348b2c6..86e1d16 100644
+--- a/tests/test_refunds.py
++++ b/tests/test_refunds.py
+@@ -1,8 +1,9 @@
+ from concurrent.futures import ThreadPoolExecutor
++from datetime import UTC, datetime
+ 
+ from sqlalchemy import func, select
+ 
+-from app.models import AuditLog, Refund
++from app.models import AuditLog, Refund, User
+ 
+ 
+ def refund(client, headers, order, **body):
+@@ -63,3 +64,37 @@ def test_parallel_refunds_never_exceed_payment(client, auth, make_order, session
+         )
+     assert sorted(codes) == [200] + [409] * 7
+     assert session.scalar(select(func.sum(Refund.amount_cents))) == 1000
++
++
++def test_refunds_report_counts_range_inclusively_for_every_role(client, auth, make_order, session):
++    user_id = session.scalar(select(User.id))
++    order = make_order(1000)
++    stamps = [
++        (datetime(2024, 4, 30, 23, 59, 59, tzinfo=UTC), 7),  # before
++        (datetime(2024, 5, 1, 0, 0, 0, tzinfo=UTC), 100),  # first instant
++        (datetime(2024, 5, 3, 23, 59, 59, tzinfo=UTC), 250),  # last second
++        (datetime(2024, 5, 4, 0, 0, 0, tzinfo=UTC), 9),  # after
++    ]
++    for created_at, cents in stamps:
++        session.add(
++            Refund(
++                order_id=order.id,
++                amount_cents=cents,
++                reason="x",
++                created_by=user_id,
++                created_at=created_at,
++            )
++        )
++    session.commit()
++    url = "/reports/refunds?date_from=2024-05-01&date_to=2024-05-03"
++    for role in ("manager", "support", "analyst"):
++        response = client.get(url, headers=auth[role])
++        assert response.status_code == 200
++        assert response.json() == {"count": 2, "total_cents": 350}
++
++
++def test_refunds_report_empty_range_and_auth(client, auth):
++    url = "/reports/refunds?date_from=2024-05-01&date_to=2024-05-03"
++    assert client.get(url, headers=auth["analyst"]).json() == {"count": 0, "total_cents": 0}
++    assert client.get(url).status_code == 401
++    assert client.get("/reports/refunds", headers=auth["analyst"]).status_code == 422

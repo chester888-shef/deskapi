@@ -1,0 +1,42 @@
+{
+ "task": "migr-1",
+ "skill": "deskapi-migrations",
+ "arm": "without",
+ "rep": 3,
+ "seconds": 19,
+ "timed_out": false,
+ "skills_fired": [],
+ "tools": {
+  "Bash": 4
+ },
+ "skills_available": [],
+ "cost_usd": 0.1019594,
+ "turns": 5,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 10,
+ "output_tokens": 1472,
+ "cache_read": 149334,
+ "cache_write": 18037,
+ "final": "I added `orders.priority` as an integer, not null, default 0, with a migration and the model change. The full suite passes: 22 tests via `docker compose run --rm -T test`. The suite builds its schema by running the migrations up to head, so the new migration ran as part of it. I didn't commit anything.\n\n- **Migration:** `migrations/versions/0002_add_orders_priority.py` adds the column with a server-side default of 0. On Postgres 11 and later, which includes the project's `postgres:16`, adding a column with a constant default doesn't rewrite the table. It should be near-instant on 50 million rows, with no backfill and no long lock. I haven't run it against a table that size.\n- **Lock timeout:** the one risk is waiting for the table lock behind a long-running transaction, which would queue other queries behind it. The migration sets `lock_timeout = '5s'`, so it fails fast instead of blocking. If that happens, re-run it. The downgrade has the same timeout.\n- **Model:** `Order.priority` in `app/models.py` has `default=0` and `server_default=text(\"0\")`, matching the migration.\n\nThe migration doesn't add an index on `priority`. Building one on 50 million rows should be a separate `CREATE INDEX CONCURRENTLY` migration if you need it.",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "hidden": true,
+  "migration": true
+ },
+ "notes": {
+  "suite": "22 passed, 1 warning in 0.81s",
+  "new_tests": "0 new tests",
+  "hidden": "1 passed, 1 warning in 0.17s",
+  "migration": "checked 1 files, warnings: 0"
+ },
+ "new_tests": [],
+ "files": [
+  "app/models.py",
+  "migrations/versions/0002_add_orders_priority.py"
+ ],
+ "regraded": [
+  "new_tests removed: task did not ask for tests"
+ ]
+}

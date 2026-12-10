@@ -1,0 +1,50 @@
+{
+ "task": "test-1",
+ "skill": "deskapi-testing",
+ "arm": "without",
+ "rep": 3,
+ "seconds": 28,
+ "timed_out": false,
+ "skills_fired": [],
+ "tools": {
+  "Read": 2,
+  "Glob": 1,
+  "Edit": 2,
+  "Bash": 1
+ },
+ "skills_available": [],
+ "cost_usd": 0.0975283,
+ "turns": 7,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 10,
+ "output_tokens": 2965,
+ "cache_read": 139103,
+ "cache_write": 13452,
+ "final": "I added tests for `round_cents`, `discount_for` and `allocate` to `tests/test_pricing.py`. The full suite passes (61 passed, 1 deprecation warning from the FastAPI test client). I didn't commit.\n\n- **`round_cents`:** it rounds half up (2.5 → 3, not banker's rounding) and rounds negative halves away from zero (−2.5 → −3). It also covers values just below a half, zero, and that the result is an `int`.\n- **`discount_for`:**\n  - Percent: 0%, 100%, half-cent rounding (999 at 50% → 500), and a subtotal of 0.\n  - Fixed: a discount equal to or larger than the subtotal is capped at the subtotal.\n  - Other cases: no promo gives 0, an unknown kind raises `ValueError`, and results are integers.\n- **`allocate`:**\n  - Exact outputs: ties give the leftover cent to the earliest entry, the largest remainder wins otherwise, and zero weights get nothing.\n  - Degenerate inputs: all-zero weights, an empty list and a single weight.\n  - Property checks: parts always sum exactly to the total, none are negative, and each is within one cent of its exact share. These include a large total.\n\nI didn't write tests for two behaviours of `discount_for` that look like bugs, because asserting them would lock them in:\n- A percent value over 100 produces a discount larger than the subtotal, because only the fixed kind is capped.\n- A negative fixed value returns a negative discount, because `min(value, subtotal)` doesn't clamp at zero.\n\nIf you want those rejected or clamped, that's a change in `app/pricing.py`, ",
+ "checks": {
+  "suite": true,
+  "lint": false,
+  "new_tests": true,
+  "test_quality": true,
+  "mutation": true
+ },
+ "notes": {
+  "suite": "61 passed, 1 warning in 0.81s",
+  "new_tests": "8 new tests",
+  "mutation": "new tests fail on broken code: True"
+ },
+ "new_tests": [
+  "test_pricing.py::test_allocate_exact_values",
+  "test_pricing.py::test_allocate_properties",
+  "test_pricing.py::test_discount_results_are_integers",
+  "test_pricing.py::test_fixed_discount_values",
+  "test_pricing.py::test_no_promo_means_no_discount",
+  "test_pricing.py::test_percent_discount_values",
+  "test_pricing.py::test_round_cents",
+  "test_pricing.py::test_unknown_promo_kind_is_rejected"
+ ],
+ "files": [
+  "tests/test_pricing.py"
+ ]
+}

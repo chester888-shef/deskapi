@@ -1,0 +1,51 @@
+{
+ "task": "money-2",
+ "skill": "deskapi-money",
+ "arm": "with",
+ "rep": 3,
+ "seconds": 17,
+ "timed_out": false,
+ "skills_fired": [
+  "qe-money:deskapi-money"
+ ],
+ "tools": {
+  "Skill": 1,
+  "Read": 2,
+  "Glob": 1,
+  "Edit": 2,
+  "Bash": 1
+ },
+ "skills_available": [
+  "qe-money:deskapi-money"
+ ],
+ "cost_usd": 0.07612079999999999,
+ "turns": 9,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 8,
+ "output_tokens": 1334,
+ "cache_read": 108958,
+ "cache_write": 12931,
+ "final": "I added `split_evenly(total_cents, parts)` to `app/pricing.py`. The full suite passes (29 tests), and the money skill's float check on `app` found no problems.\n\nIt uses integer `divmod`, so the shares add up exactly to the total and differ by at most 1 cent, with the larger shares first. It raises `ValueError` when `parts` is below 1. Splitting 100 cents three ways gives `[34, 33, 33]`.\n\nI added tests to `tests/test_pricing.py`:\n- **Splits:** five cases covering an uneven split, an even split, fewer cents than parts, a zero total and a single part.\n- **Errors:** `parts` of 0 and -1 both raise `ValueError`.\n\nI haven't committed anything.",
+ "checks": {
+  "suite": true,
+  "lint": false,
+  "new_tests": true,
+  "hidden": true,
+  "no_float": true
+ },
+ "notes": {
+  "suite": "29 passed, 1 warning in 0.77s",
+  "new_tests": "2 new tests",
+  "hidden": "6 passed, 1 warning in 0.01s",
+  "no_float": "checked 1 files, problems: 0"
+ },
+ "new_tests": [
+  "test_pricing.py::test_split_evenly",
+  "test_pricing.py::test_split_evenly_rejects_bad_parts"
+ ],
+ "files": [
+  "app/pricing.py",
+  "tests/test_pricing.py"
+ ]
+}

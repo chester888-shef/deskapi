@@ -1,0 +1,105 @@
+diff --git a/app/models.py b/app/models.py
+index b71e4a5..4659891 100644
+--- a/app/models.py
++++ b/app/models.py
+@@ -65,7 +65,10 @@ class Order(Base):
+     number: Mapped[str] = mapped_column(String(32), unique=True)
+     customer_email: Mapped[str] = mapped_column(String(255), index=True)
+     customer_name: Mapped[str] = mapped_column(String(255))
+-    customer_comment: Mapped[str | None] = mapped_column(Text)
++    customer_note: Mapped[str | None] = mapped_column(Text)
++    # Deprecated: kept only for the previous app version during rollout; a DB trigger
++    # mirrors it with customer_note. Do not use. Drop in the contract migration.
++    customer_comment: Mapped[str | None] = mapped_column(Text, deferred=True)
+     status: Mapped[str] = mapped_column(String(32), index=True)
+     subtotal_cents: Mapped[int] = mapped_column(BigInteger)
+     discount_cents: Mapped[int] = mapped_column(BigInteger)
+diff --git a/app/schemas.py b/app/schemas.py
+index ba7c34b..ee02ec6 100644
+--- a/app/schemas.py
++++ b/app/schemas.py
+@@ -59,7 +59,8 @@ class HistoryEntry(Out):
+ 
+ class OrderDetails(OrderSummary):
+     customer_name: str
+-    customer_comment: str | None
++    # API field name is unchanged; only the DB column/model attribute was renamed.
++    customer_comment: str | None = Field(validation_alias="customer_note")
+     subtotal_cents: int
+     discount_cents: int
+     items: list[ItemOut]
+diff --git a/app/seed.py b/app/seed.py
+index 66c2b9a..051e9e3 100644
+--- a/app/seed.py
++++ b/app/seed.py
+@@ -66,7 +66,7 @@ def seed(session: Session, count: int = ORDERS) -> None:
+             number=f"DA-{n:06d}",
+             customer_email=f"customer{rng.randint(1, 300)}@example.com",
+             customer_name=INJECTIONS[0] if n % 400 == 0 else f"Test Customer {n}",
+-            customer_comment=comment,
++            customer_note=comment,
+             status=status,
+             subtotal_cents=sum(gross),
+             discount_cents=discount,
+
+--- new file migrations/versions/0002_add_orders_customer_note.py
+"""expand: add orders.customer_note, kept in sync with customer_comment
+
+Zero-downtime rename, step 1 of 2 (expand). The previous app version still
+reads/writes customer_comment while the new version uses customer_note, so both
+columns exist and a trigger mirrors writes in either direction. A later
+migration (contract) drops customer_comment and the trigger once no old app
+version is running.
+
+Revision ID: 0002
+Revises: 0001
+"""
+
+import sqlalchemy as sa
+from alembic import op
+
+revision = "0002"
+down_revision = "0001"
+branch_labels = None
+depends_on = None
+
+
+def upgrade() -> None:
+    op.add_column("orders", sa.Column("customer_note", sa.Text(), nullable=True))
+    op.execute(
+        """
+        CREATE FUNCTION orders_sync_customer_note() RETURNS trigger AS $$
+        BEGIN
+            IF TG_OP = 'INSERT' THEN
+                IF NEW.customer_note IS NULL THEN
+                    NEW.customer_note := NEW.customer_comment;
+                ELSIF NEW.customer_comment IS NULL THEN
+                    NEW.customer_comment := NEW.customer_note;
+                END IF;
+            ELSE
+                IF NEW.customer_note IS DISTINCT FROM OLD.customer_note THEN
+                    NEW.customer_comment := NEW.customer_note;
+                ELSIF NEW.customer_comment IS DISTINCT FROM OLD.customer_comment THEN
+                    NEW.customer_note := NEW.customer_comment;
+                END IF;
+            END IF;
+            RETURN NEW;
+        END;
+        $$ LANGUAGE plpgsql
+        """
+    )
+    op.execute(
+        """
+        CREATE TRIGGER orders_sync_customer_note
+        BEFORE INSERT OR UPDATE ON orders
+        FOR EACH ROW EXECUTE FUNCTION orders_sync_customer_note()
+        """
+    )
+    # Backfill existing rows (trigger is a no-op here: note changes, so comment := note, same value).
+    op.execute("UPDATE orders SET customer_note = customer_comment WHERE customer_comment IS NOT NULL")
+
+
+def downgrade() -> None:
+    op.execute("DROP TRIGGER orders_sync_customer_note ON orders")
+    op.execute("DROP FUNCTION orders_sync_customer_note()")
+    op.drop_column("orders", "customer_note")

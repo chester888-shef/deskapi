@@ -1,0 +1,68 @@
+diff --git a/app/routers/orders.py b/app/routers/orders.py
+index 933f7d3..51bf0ee 100644
+--- a/app/routers/orders.py
++++ b/app/routers/orders.py
+@@ -128,3 +128,17 @@ def resend_receipt(order_id: int, session: DbSession, user: Staff, channel: Chan
+     audit.record(session, user, channel, "resend_receipt", "order", order.id)
+     session.commit()
+     return {"order_id": order.id, "sent_to": order.customer_email}
++
++
++@router.post("/{order_id}/mark-shipped", response_model=OrderSummary)
++def mark_shipped(order_id: int, session: DbSession, user: Staff, channel: Channel):
++    # Lock the row so two concurrent calls cannot both ship the same order.
++    order = session.scalar(select(Order).where(Order.id == order_id).with_for_update())
++    if order is None:
++        raise HTTPException(404, "Order not found")
++    if order.status != "paid":
++        raise HTTPException(409, f"Order is '{order.status}', only paid orders can be shipped")
++    order.status = "shipped"
++    audit.record(session, user, channel, "mark_shipped", "order", order.id)
++    session.commit()
++    return order
+diff --git a/tests/test_api.py b/tests/test_api.py
+index 38eb4e5..db22e82 100644
+--- a/tests/test_api.py
++++ b/tests/test_api.py
+@@ -53,3 +53,41 @@ def test_seed_runs(client, session):
+ def test_migrations_match_models(engine):
+     with engine.connect() as connection:
+         assert compare_metadata(MigrationContext.configure(connection), Base.metadata) == []
++
++
++def test_mark_shipped(client, auth, make_order, session):
++    order = make_order(1000)
++    response = client.post(f"/orders/{order.id}/mark-shipped", headers=auth["support"])
++    assert response.status_code == 200
++    assert response.json()["status"] == "shipped"
++    history = client.get(f"/orders/{order.id}", headers=auth["analyst"]).json()["history"]
++    assert [entry["action"] for entry in history] == ["mark_shipped"]
++
++
++def test_mark_shipped_manager_allowed(client, auth, make_order):
++    order = make_order(1000)
++    response = client.post(f"/orders/{order.id}/mark-shipped", headers=auth["manager"])
++    assert response.status_code == 200
++
++
++def test_mark_shipped_analyst_forbidden(client, auth, make_order):
++    order = make_order(1000)
++    response = client.post(f"/orders/{order.id}/mark-shipped", headers=auth["analyst"])
++    assert response.status_code == 403
++    assert client.get(f"/orders/{order.id}", headers=auth["analyst"]).json()["status"] == "paid"
++
++
++def test_mark_shipped_requires_auth(client, make_order):
++    order = make_order(1000)
++    assert client.post(f"/orders/{order.id}/mark-shipped").status_code == 401
++
++
++def test_mark_shipped_not_paid_conflicts(client, auth, make_order, session):
++    order = make_order(1000)
++    headers = auth["support"]
++    assert client.post(f"/orders/{order.id}/mark-shipped", headers=headers).status_code == 200
++    assert client.post(f"/orders/{order.id}/mark-shipped", headers=headers).status_code == 409
++
++
++def test_mark_shipped_unknown_order(client, auth):
++    assert client.post("/orders/999/mark-shipped", headers=auth["support"]).status_code == 404

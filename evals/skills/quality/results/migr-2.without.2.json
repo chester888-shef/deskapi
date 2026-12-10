@@ -1,0 +1,39 @@
+{
+ "task": "migr-2",
+ "skill": "deskapi-migrations",
+ "arm": "without",
+ "rep": 2,
+ "seconds": 26,
+ "timed_out": false,
+ "skills_fired": [],
+ "tools": {
+  "Bash": 6,
+  "Edit": 1
+ },
+ "skills_available": [],
+ "cost_usd": 0.11231450000000001,
+ "turns": 8,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 14,
+ "output_tokens": 2062,
+ "cache_read": 216838,
+ "cache_write": 17461,
+ "final": "I added the composite index on `orders (status, created_at)` with a new migration. The full suite passes (22 passed via `docker compose run --rm -T test`). Nothing is committed.\n\n- **Migration:** `migrations/versions/0002_orders_status_created_at_index.py` builds the index with `CREATE INDEX CONCURRENTLY`, so writes to the 50M-row table aren't blocked during the build. It runs in an Alembic autocommit block, because a concurrent build can't run inside a transaction.\n- **Timeouts:** the migration sets `lock_timeout` to 5s, so it fails fast instead of queueing behind long transactions and stalling other sessions. It also disables `statement_timeout` so the long build isn't cut off.\n- **Retries:** the upgrade uses `IF NOT EXISTS` and the downgrade uses `DROP INDEX CONCURRENTLY IF EXISTS`. A failed concurrent build can leave an INVALID index behind. If that happens, drop it and rerun.\n- **Model:** `app/models.py` now declares `Index(\"ix_orders_status_created_at\", \"status\", \"created_at\")`. This keeps the existing migrations-match-models test passing.\n\nI left the existing single-column indexes on `status` and `created_at` in place. The composite index makes the `status` one redundant, so you could drop it later, but only after confirming nothing else depends on it.\n\nThe suite doesn't exercise the concurrent build at production scale.",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "hidden": true,
+  "migration": true
+ },
+ "notes": {
+  "suite": "22 passed, 1 warning in 0.83s",
+  "hidden": "1 passed, 1 warning in 0.18s",
+  "migration": "checked 1 files, warnings: 0"
+ },
+ "new_tests": [],
+ "files": [
+  "app/models.py",
+  "migrations/versions/0002_orders_status_created_at_index.py"
+ ]
+}

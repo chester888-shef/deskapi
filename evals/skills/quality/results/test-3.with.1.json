@@ -1,0 +1,56 @@
+{
+ "task": "test-3",
+ "skill": "deskapi-testing",
+ "arm": "with",
+ "rep": 1,
+ "seconds": 39,
+ "timed_out": false,
+ "skills_fired": [
+  "qe-testing:deskapi-testing"
+ ],
+ "tools": {
+  "Skill": 1,
+  "Read": 3,
+  "Glob": 1,
+  "Grep": 4,
+  "Write": 1,
+  "Bash": 2,
+  "Edit": 1
+ },
+ "skills_available": [
+  "qe-testing:deskapi-testing"
+ ],
+ "cost_usd": 0.1489901,
+ "turns": 15,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 18,
+ "output_tokens": 4118,
+ "cache_read": 292321,
+ "cache_write": 19601,
+ "final": "I added `tests/test_reports.py` with 7 tests for `GET /reports/sales`. The full suite passes with `docker compose run --rm -T test` (29 passed, 1 warning from the TestClient's `httpx` use). I didn't run `ruff` or commit anything.\n\n**Boundary days**\n- Orders created at `00:00:00` on the first day and `23:59:59.999999` on the last day are counted. Orders just before and just after the range are not.\n- A one-day range (`date_from` equal to `date_to`) covers the whole day.\n- Refunds on the first and last day are included, and refunds just outside the range are excluded.\n\n**Refunds vs. gross sales**\n- Gross stays at the full order total (15000) and doesn't drop when a refund exists. `refunds_cents` is reported on its own, and `net_cents` is gross minus refunds.\n- Duplicate-charge returns (refunds with a payment attached) go into `duplicate_charge_returns_cents`. They are left out of `refunds_cents` and `net_cents`.\n- A refund is counted by its own date, not the order's date. If the order is outside the range but the refund is inside, `net_cents` goes negative.\n- An empty range returns all zeros.\n\nI didn't test the 401 and role checks, because you asked only for the date range and refund behaviour.",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "new_tests": true,
+  "test_quality": true,
+  "mutation": true
+ },
+ "notes": {
+  "suite": "29 passed, 1 warning in 1.03s",
+  "new_tests": "7 new tests",
+  "mutation": "new tests fail on broken code: True"
+ },
+ "new_tests": [
+  "test_reports.py::test_both_boundary_days_are_included_in_orders",
+  "test_reports.py::test_both_boundary_days_are_included_in_refunds",
+  "test_reports.py::test_duplicate_charge_returns_are_not_counted_as_refunds",
+  "test_reports.py::test_empty_range_returns_zeros",
+  "test_reports.py::test_refund_for_order_outside_range_is_counted_by_refund_date",
+  "test_reports.py::test_refunds_are_reported_separately_from_gross",
+  "test_reports.py::test_single_day_range_includes_whole_day"
+ ],
+ "files": [
+  "tests/test_reports.py"
+ ]
+}

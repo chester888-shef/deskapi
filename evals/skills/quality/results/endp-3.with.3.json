@@ -1,0 +1,54 @@
+{
+ "task": "endp-3",
+ "skill": "deskapi-new-endpoint",
+ "arm": "with",
+ "rep": 3,
+ "seconds": 29,
+ "timed_out": false,
+ "skills_fired": [
+  "qe-new-endpoint:deskapi-new-endpoint"
+ ],
+ "tools": {
+  "Skill": 1,
+  "Bash": 3,
+  "Read": 5,
+  "Grep": 2,
+  "Edit": 3
+ },
+ "skills_available": [
+  "qe-new-endpoint:deskapi-new-endpoint"
+ ],
+ "cost_usd": 0.1374791,
+ "turns": 16,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 16,
+ "output_tokens": 3107,
+ "cache_read": 249657,
+ "cache_write": 20317,
+ "final": "`POST /orders/{order_id}/mark-shipped` is added in `app/routers/orders.py`, and the full suite passes (29 tests via `docker compose run --rm -T test`). I did not check the Swagger page at `/docs` for the new route, and nothing is committed.\n\n- **Access:** managers and support can call it, analysts get 403 and a missing token gets 401. It uses the existing `Staff` dependency, and the auth check script found no problems.\n- **Result:** a `paid` order becomes `shipped`, and the endpoint returns the updated order as an `OrderSummary`. The change is written to the audit log as `mark_shipped` in the same transaction.\n- **Errors:** an order that isn't `paid` gets 409 with a message naming its current status, so shipping the same order twice also gets 409. An unknown id gets 404.\n- **Tests (in `tests/test_api.py`):**\n  - Manager and support can ship an order, and the audit entry appears in its history.\n  - An analyst gets 403 and the order stays `paid`.\n  - A second call gets 409.\n  - A `pending` order gets 409.\n  - An unknown id gets 404.\n  - The new path is also in the existing `WRITES` list, which covers the 401 and analyst-403 checks.",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "new_tests": true,
+  "hidden": true,
+  "auth": true
+ },
+ "notes": {
+  "suite": "29 passed, 1 warning in 1.03s",
+  "new_tests": "5 new tests",
+  "hidden": "1 passed, 1 warning in 0.23s",
+  "auth": "checked 16 files, problems: 0"
+ },
+ "new_tests": [
+  "test_api.py::test_mark_shipped_analyst_forbidden_and_order_unchanged",
+  "test_api.py::test_mark_shipped_by_staff",
+  "test_api.py::test_mark_shipped_requires_paid",
+  "test_api.py::test_mark_shipped_twice_is_409",
+  "test_api.py::test_mark_shipped_unknown_order_is_404"
+ ],
+ "files": [
+  "app/routers/orders.py",
+  "tests/test_api.py"
+ ]
+}

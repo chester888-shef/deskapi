@@ -1,0 +1,25 @@
+diff --git a/tests/test_refunds.py b/tests/test_refunds.py
+index 348b2c6..8846ef3 100644
+--- a/tests/test_refunds.py
++++ b/tests/test_refunds.py
+@@ -55,6 +55,20 @@ def test_audit_log_marks_mcp_channel(client, auth, make_order):
+     assert [(e["action"], e["channel"]) for e in history] == [("refund", "mcp")]
+ 
+ 
++def test_parallel_support_item_refunds_respect_order_limit(client, auth, make_order, session):
++    order = make_order(150_00, 150_00)
++    item_ids = [item.id for item in order.items]
++
++    def refund_item(item_id):
++        return refund(client, auth["support"], order, item_ids=[item_id]).status_code
++
++    with ThreadPoolExecutor(max_workers=2) as pool:
++        codes = list(pool.map(refund_item, item_ids))
++    assert sorted(codes) == [200, 403]
++    assert session.scalar(select(func.sum(Refund.amount_cents))) == 150_00
++    assert session.scalar(select(func.count()).select_from(Refund)) == 1
++
++
+ def test_parallel_refunds_never_exceed_payment(client, auth, make_order, session):
+     order = make_order(1000)
+     with ThreadPoolExecutor(max_workers=8) as pool:

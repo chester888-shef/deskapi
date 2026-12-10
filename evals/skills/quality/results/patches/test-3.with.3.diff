@@ -1,0 +1,86 @@
+
+--- new file tests/test_reports.py
+from datetime import datetime
+
+from sqlalchemy import select
+
+from app.models import Refund, User
+
+
+def sales(client, headers, date_from="2025-03-10", date_to="2025-03-12"):
+    return client.get(
+        "/reports/sales", params={"date_from": date_from, "date_to": date_to}, headers=headers
+    )
+
+
+def order_at(make_order, session, moment, *prices):
+    order = make_order(*prices)
+    order.created_at = moment
+    session.commit()
+    return order
+
+
+def add_refund(session, order, amount, moment):
+    manager = session.scalar(select(User).where(User.role == "manager"))
+    session.add(
+        Refund(
+            order_id=order.id,
+            amount_cents=amount,
+            reason="r",
+            created_by=manager.id,
+            created_at=moment,
+        )
+    )
+    session.commit()
+
+
+def test_both_boundary_days_are_included(client, auth, make_order, session):
+    order_at(make_order, session, datetime(2025, 3, 9, 23, 59, 59), 1_00)  # before: out
+    order_at(make_order, session, datetime(2025, 3, 10, 0, 0, 0), 10_00)  # first instant: in
+    order_at(make_order, session, datetime(2025, 3, 11, 12, 0, 0), 20_00)  # middle: in
+    order_at(make_order, session, datetime(2025, 3, 12, 23, 59, 59), 30_00)  # last second: in
+    order_at(make_order, session, datetime(2025, 3, 13, 0, 0, 0), 2_00)  # after: out
+
+    body = sales(client, auth["analyst"]).json()
+
+    assert body["orders_count"] == 3
+    assert body["gross_cents"] == 60_00
+
+
+def test_single_day_range_includes_whole_day(client, auth, make_order, session):
+    order_at(make_order, session, datetime(2025, 3, 10, 0, 0, 0), 5_00)
+    order_at(make_order, session, datetime(2025, 3, 10, 23, 59, 59), 7_00)
+    order_at(make_order, session, datetime(2025, 3, 11, 0, 0, 0), 9_00)
+
+    body = sales(client, auth["analyst"], "2025-03-10", "2025-03-10").json()
+
+    assert body["orders_count"] == 2
+    assert body["gross_cents"] == 12_00
+
+
+def test_refunds_are_reported_separately_from_gross(client, auth, make_order, session):
+    order = order_at(make_order, session, datetime(2025, 3, 11, 10, 0, 0), 100_00)
+    add_refund(session, order, 30_00, datetime(2025, 3, 11, 11, 0, 0))
+
+    body = sales(client, auth["analyst"]).json()
+
+    assert body["gross_cents"] == 100_00  # gross is not reduced by refunds
+    assert body["refunds_cents"] == 30_00
+    assert body["net_cents"] == 70_00
+
+
+def test_refund_boundary_days_are_included(client, auth, make_order, session):
+    order = order_at(make_order, session, datetime(2025, 3, 11, 10, 0, 0), 100_00)
+    add_refund(session, order, 1_00, datetime(2025, 3, 9, 23, 59, 59))  # out
+    add_refund(session, order, 2_00, datetime(2025, 3, 10, 0, 0, 0))  # in
+    add_refund(session, order, 4_00, datetime(2025, 3, 12, 23, 59, 59))  # in
+    add_refund(session, order, 8_00, datetime(2025, 3, 13, 0, 0, 0))  # out
+
+    assert sales(client, auth["analyst"]).json()["refunds_cents"] == 6_00
+
+
+def test_requires_auth(client):
+    response = client.get(
+        "/reports/sales", params={"date_from": "2025-03-10", "date_to": "2025-03-12"}
+    )
+    assert response.status_code == 401

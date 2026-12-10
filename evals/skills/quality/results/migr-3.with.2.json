@@ -1,0 +1,51 @@
+{
+ "task": "migr-3",
+ "skill": "deskapi-migrations",
+ "arm": "with",
+ "rep": 2,
+ "seconds": 43,
+ "timed_out": false,
+ "skills_fired": [
+  "qe-migrations:deskapi-migrations"
+ ],
+ "tools": {
+  "Skill": 1,
+  "Grep": 2,
+  "Read": 4,
+  "Glob": 1,
+  "Write": 2,
+  "Edit": 4,
+  "Bash": 2
+ },
+ "skills_available": [
+  "qe-migrations:deskapi-migrations"
+ ],
+ "cost_usd": 0.14488560000000003,
+ "turns": 18,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 14,
+ "output_tokens": 4824,
+ "cache_read": 215654,
+ "cache_write": 18728,
+ "final": "I did the rename as an expand step, so the previous app version keeps working during the deploy. The full suite passes (22 tests), and nothing is committed.\n\n**Migrations**\n- **`0002_add_customer_note.py`:** adds a nullable `customer_note` column, which doesn't rewrite the table. A `BEFORE INSERT OR UPDATE` trigger on `orders` copies writes between `customer_comment` and `customer_note` in both directions. The old app writes the old column and the new app writes the new one, and both see the same data. It sets `lock_timeout = '3s'`, and `downgrade()` removes the trigger, the function and the column.\n- **`0003_backfill_customer_note.py`:** copies existing `customer_comment` values into `customer_note` in batches of 5000, and is safe to re-run. It is a separate migration because data changes and schema changes go in separate migrations. Its `downgrade()` does nothing, and the docstring explains why.\n\n**Code**\n- **`app/models.py`:** `Order.customer_note` is the main field now. I kept `customer_comment` as a `deferred` legacy column, because the test that compares migrations to models fails if the model lacks a column the database has.\n- **`app/seed.py`:** now writes `customer_note`.\n- **`app/schemas.py`:** the API still returns `customer_comment` and reads it from `customer_note`, so clients see no change. If you want the API field renamed too, say so.\n\n**Follow-up release:** once the old app version is fully gone, a later migration should drop the `customer_comment` column and ",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "hidden": true,
+  "migration": false
+ },
+ "notes": {
+  "suite": "22 passed, 1 warning in 0.78s",
+  "hidden": "1 passed, 1 warning in 0.15s",
+  "migration": "<worktree>/migrations/versions/0002_add_customer_note.py:44: SQL built at run time: check by hand\n<worktree>/migrations/versions/0003_backfill_customer_note.py:39: downgrade() does nothing: the migration is irreversible\nchecked 2 fi"
+ },
+ "new_tests": [],
+ "files": [
+  "app/models.py",
+  "app/schemas.py",
+  "app/seed.py",
+  "migrations/versions/0002_add_customer_note.py",
+  "migrations/versions/0003_backfill_customer_note.py"
+ ]
+}
