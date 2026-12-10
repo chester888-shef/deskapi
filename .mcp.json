@@ -1,5 +1,12 @@
 {
   "mcpServers": {
+    "deskapi": {
+      "type": "http",
+      "url": "${DESKAPI_MCP_URL:-http://127.0.0.1:8090/mcp}",
+      "headers": {
+        "Authorization": "Bearer ${DESKAPI_TOKEN}"
+      }
+    },
     "postgres": {
       "command": "docker",
       "args": ["run", "-i", "--rm", "-e", "DATABASE_URI", "crystaldba/postgres-mcp", "--access-mode=restricted"],
