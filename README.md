@@ -61,3 +61,27 @@ claude plugin install deskapi-toolkit@deskapi --scope local
 
 Деталі, що змінилось і чому не `--scope project`: [docs/plugin.md](docs/plugin.md).
 
+## Де що лежить: вимоги ТЗ → файли
+
+Репо DeskAPI не має `.claude/skills|agents|hooks`: skills, субагенти, hooks і конфіг MCP зібрані в одному
+плагіні `deskapi-plugin/` (рішення 28 у [DECISIONS.md](DECISIONS.md)), у `.claude/` лежать лише дозволи.
+Репо `deskapi-mcp` лежить поруч (`../deskapi-mcp`).
+
+| Що здати (ТЗ) | Де лежить |
+|---|---|
+| 1. Гайд і експерименти | [research/GUIDE.md](research/GUIDE.md), експерименти в [research/experiments/](research/experiments/) |
+| 2. Skills (5 шт.) і їхні скрипти | [deskapi-plugin/skills/](deskapi-plugin/skills/), скрипти в `skills/*/scripts/`, тести: `tests/test_skill_*.py` |
+| 2. Субагенти (`.claude/agents`) | [deskapi-plugin/agents/](deskapi-plugin/agents/) |
+| 2. Hooks і їхні тести | [deskapi-plugin/hooks/](deskapi-plugin/hooks/), [docs/hooks.md](docs/hooks.md), тести: `tests/test_hook_*.py`, `tests/test_hooks_feedback.py` |
+| 2. Settings (дозволи) | [.claude/settings.json](.claude/settings.json) |
+| 2. `.mcp.json` (Postgres, Playwright, filesystem) | [.mcp.json](.mcp.json); MCP-сервер `deskapi` підключає плагін: [deskapi-plugin/.mcp.json](deskapi-plugin/.mcp.json) |
+| 2. Evals: trigger (сирі дані й звіти) | [evals/skills/](evals/skills/): `raw/v1..v3`, `report-v1.md`, `report-v3.md`, `compare-*.md`, [NOTES.md](evals/skills/NOTES.md) |
+| 2. Evals: quality (сирі дані й звіт) | [evals/skills/quality/](evals/skills/quality/): `results/`, `report.md`, `NOTES.md` |
+| 3. Репо `deskapi-mcp` (тести, Dockerfile, README) | `../deskapi-mcp`: `deskapi_mcp/`, `tests/`, `Dockerfile`, `README.md`; скріншоти Inspector у його `docs/` |
+| 4. Плагін і маркетплейс | [deskapi-plugin/](deskapi-plugin/), [.claude-plugin/marketplace.json](.claude-plugin/marketplace.json), [docs/plugin.md](docs/plugin.md); встановлення в розділі «Плагін Claude Code» вище |
+| 5. Конектори і наскрізний сценарій з аналізом | [docs/connectors.md](docs/connectors.md), [docs/scenario-transcript.md](docs/scenario-transcript.md), [docs/connectors-evidence.md](docs/connectors-evidence.md) |
+| 5. Субагенти: приклад знахідок | [docs/subagents.md](docs/subagents.md), [docs/subagents-demo/](docs/subagents-demo/) |
+| 6. Рішення і журнал роботи з ШІ | [DECISIONS.md](DECISIONS.md), [AI_LOG.md](AI_LOG.md) |
+| 7. Демо 20 хв | [docs/DEMO.md](docs/DEMO.md) |
+
+Чесні обмеження (що не виміряно й не перевірено): [docs/DEMO.md](docs/DEMO.md), розділ «Чого немає», і записи в [AI_LOG.md](AI_LOG.md).
