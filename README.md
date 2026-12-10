@@ -55,7 +55,7 @@ python3 scripts/onboard.py
 (`deskapi-plugin/`, каталог `.claude-plugin/marketplace.json`). Встановлення:
 
 ```bash
-claude plugin marketplace add . --scope local
+claude plugin marketplace add ./ --scope local
 claude plugin install deskapi-toolkit@deskapi --scope local
 ```
 
