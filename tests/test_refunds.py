@@ -63,3 +63,44 @@ def test_parallel_refunds_never_exceed_payment(client, auth, make_order, session
         )
     assert sorted(codes) == [200] + [409] * 7
     assert session.scalar(select(func.sum(Refund.amount_cents))) == 1000
+
+
+def audit_rows(session, action):
+    session.expire_all()
+    return list(session.scalars(select(AuditLog).where(AuditLog.action == action)))
+
+
+def test_refused_refund_over_limit_is_audited_once(client, auth, make_order, session):
+    order = make_order(250_00)
+    headers = dict(auth["support"], **{"X-Client-Channel": "mcp"})
+    assert refund(client, headers, order).status_code == 403
+    rows = audit_rows(session, "refund_denied")
+    assert len(rows) == 1
+    assert (rows[0].entity_type, rows[0].entity_id, rows[0].channel) == ("order", order.id, "mcp")
+    assert rows[0].details["amount_cents"] == 250_00
+    assert isinstance(rows[0].details["amount_cents"], int)
+    assert audit_rows(session, "refund") == []
+
+
+def test_refused_refund_already_refunded_is_audited(client, auth, make_order, session):
+    order = make_order(1000)
+    assert refund(client, auth["manager"], order).status_code == 200
+    assert refund(client, auth["manager"], order).status_code == 409
+    assert len(audit_rows(session, "refund")) == 1
+    assert len(audit_rows(session, "refund_denied")) == 1
+
+
+def test_refused_refund_wrong_items_is_audited_and_response_unchanged(
+    client, auth, make_order, session
+):
+    order = make_order(1000)
+    response = refund(client, auth["manager"], order, item_ids=[999_999])
+    assert response.status_code == 409
+    assert "999999" in response.json()["detail"]
+    assert len(audit_rows(session, "refund_denied")) == 1
+
+
+def test_successful_refund_has_no_denied_row(client, auth, make_order, session):
+    assert refund(client, auth["support"], make_order(100_00)).status_code == 200
+    assert len(audit_rows(session, "refund")) == 1
+    assert audit_rows(session, "refund_denied") == []
