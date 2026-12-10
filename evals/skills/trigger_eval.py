@@ -164,6 +164,46 @@ def metrics(
     return result
 
 
+_LOCAL = [
+    (re.compile(r"/private/tmp/claude-\d+/[A-Za-z0-9_./-]*"), "<tmp>"),
+    (re.compile(r"-Users-[A-Za-z0-9._]+-[A-Za-z0-9_.-]*"), "<home-encoded>"),
+    (re.compile(r"/Users/[A-Za-z0-9._-]+(?:/[A-Za-z0-9_./-]*)?"), "<home>"),
+]
+
+
+def sanitize(text: str) -> str:
+    """Raw logs must not carry this machine: its paths and the values of the local .env."""
+    text = text.replace(str(ROOT), "<repo>")
+    env = ROOT / ".env"
+    if env.exists():
+        for line in env.read_text().splitlines():
+            value = line.partition("=")[2].strip()
+            if "=" in line and not line.startswith("#") and len(value) >= 8:
+                text = text.replace(value, "<redacted>")
+    for pattern, replacement in _LOCAL:
+        text = pattern.sub(replacement, text)
+    return text
+
+
+def command_sanitize(args) -> int:
+    changed = 0
+    for path in sorted((HERE / "raw" / args.iteration).iterdir()):
+        if path.suffix == ".gz":
+            before = gzip.decompress(path.read_bytes()).decode()
+            after = sanitize(before)
+            if after != before:
+                path.write_bytes(gzip.compress(after.encode(), mtime=0))
+                changed += 1
+        elif path.suffix == ".json":
+            before = path.read_text()
+            after = sanitize(before)
+            if after != before:
+                path.write_text(after)
+                changed += 1
+    print(f"sanitized {changed} files in raw/{args.iteration}")
+    return 0
+
+
 def load_queries() -> dict[str, dict]:
     data = json.loads((HERE / "queries.json").read_text(encoding="utf-8"))
     return {q["id"]: q for q in data["queries"]}
@@ -211,8 +251,10 @@ def run_one(
         record["error"] = error or "no output"
     budget.add(record.get("cost_usd"), record.get("error"))
     name = f"{query['id']}.{repeat}"
-    (directory / f"{name}.jsonl.gz").write_bytes(gzip.compress(stream.encode()))
-    (directory / f"{name}.json").write_text(json.dumps(record, ensure_ascii=False, indent=1))
+    (directory / f"{name}.jsonl.gz").write_bytes(gzip.compress(sanitize(stream).encode(), mtime=0))
+    (directory / f"{name}.json").write_text(
+        sanitize(json.dumps(record, ensure_ascii=False, indent=1))
+    )
     return record
 
 
@@ -422,6 +464,8 @@ def main(argv: list[str]) -> int:
     compare.add_argument("--new", required=True)
     revalidate = sub.add_parser("revalidate")
     revalidate.add_argument("--iteration", required=True)
+    clean = sub.add_parser("sanitize")
+    clean.add_argument("--iteration", required=True)
     report = sub.add_parser("report")
     report.add_argument("--iteration", required=True)
     report.add_argument("--repeats", type=int, default=3)
@@ -430,6 +474,7 @@ def main(argv: list[str]) -> int:
     commands = {
         "run": command_run,
         "report": command_report,
+        "sanitize": command_sanitize,
         "revalidate": command_revalidate,
         "compare": command_compare,
     }
