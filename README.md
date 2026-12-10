@@ -42,3 +42,15 @@ docker compose run --rm test ruff check .
 | Повернення | ні | до 200 EUR на замовлення | без ліміту |
 | Повторний чек | ні | так | так |
 | Створення промокоду | ні | ні | так |
+
+## Плагін Claude Code
+Скіли, hooks, субагенти-ревʼюери й підключення MCP зібрані в плагін `deskapi-toolkit`
+(`deskapi-plugin/`, каталог `.claude-plugin/marketplace.json`). Встановлення:
+
+```bash
+claude plugin marketplace add . --scope local
+claude plugin install deskapi-toolkit@deskapi --scope local
+```
+
+Деталі, що змінилось і чому не `--scope project`: [docs/plugin.md](docs/plugin.md).
+

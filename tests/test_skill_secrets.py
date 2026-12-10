@@ -4,7 +4,7 @@ import sys
 
 import pytest
 
-SCRIPT = ".claude/skills/deskapi-secrets/scripts/scan_secrets.py"
+SCRIPT = "deskapi-plugin/skills/deskapi-secrets/scripts/scan_secrets.py"
 
 
 def run(*args, cwd=None):

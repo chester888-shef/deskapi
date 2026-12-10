@@ -21,7 +21,7 @@ description: >
 
 ## Перед комітом
 ```sh
-python3 .claude/skills/deskapi-secrets/scripts/scan_secrets.py --git
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/deskapi-secrets/scripts/scan_secrets.py --git
 ```
 Він перевіряє все, що могло б потрапити в коміт: відстежувані й нові файли, не ігноровані git.
 Знайдені значення **не виводяться**, лише файл, рядок і вид проблеми.

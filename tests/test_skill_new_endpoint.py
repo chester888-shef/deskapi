@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-SKILL = Path(".claude/skills/deskapi-new-endpoint")
+SKILL = Path("deskapi-plugin/skills/deskapi-new-endpoint")
 spec = importlib.util.spec_from_file_location("check_auth", SKILL / "scripts/check_auth.py")
 check = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(check)

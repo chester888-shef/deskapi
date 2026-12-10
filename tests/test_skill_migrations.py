@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-SKILL = Path(".claude/skills/deskapi-migrations")
+SKILL = Path("deskapi-plugin/skills/deskapi-migrations")
 spec = importlib.util.spec_from_file_location("check", SKILL / "scripts/check_migration.py")
 check = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(check)

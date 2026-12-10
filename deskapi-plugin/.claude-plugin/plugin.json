@@ -1,0 +1,8 @@
+{
+  "name": "deskapi-toolkit",
+  "version": "0.1.0",
+  "description": "Skills, hooks, read-only reviewer subagents and an MCP connection for working on DeskAPI.",
+  "author": { "name": "DeskAPI team" },
+  "license": "MIT",
+  "keywords": ["deskapi", "fastapi", "review", "mcp"]
+}

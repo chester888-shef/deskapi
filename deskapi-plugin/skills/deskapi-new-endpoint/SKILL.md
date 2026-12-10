@@ -19,7 +19,7 @@ description: >
 4. **Тести** матриці прав: без токена і для кожної з трьох ролей, плюс помилкові вхідні дані.
 5. **Перевірка:**
    ```sh
-   python3 .claude/skills/deskapi-new-endpoint/scripts/check_auth.py app
+   python3 ${CLAUDE_PLUGIN_ROOT}/skills/deskapi-new-endpoint/scripts/check_auth.py app
    docker compose run --rm test
    ```
 6. **OpenAPI:** переконайся, що маршрут і схеми видно на <http://localhost:8010/docs>.

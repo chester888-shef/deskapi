@@ -4,7 +4,7 @@ import sys
 
 import pytest
 
-HOOK = ".claude/hooks/guard_commands.py"
+HOOK = "deskapi-plugin/hooks/guard_commands.py"
 
 
 def run(payload):

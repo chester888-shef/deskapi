@@ -14,7 +14,7 @@ description: >
 Лише тести, пов'язані зі зміненими файлами:
 
 ```sh
-python3 .claude/skills/deskapi-testing/scripts/run_changed_tests.py
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/deskapi-testing/scripts/run_changed_tests.py
 ```
 
 Перед завершенням задачі завжди повний прогін:

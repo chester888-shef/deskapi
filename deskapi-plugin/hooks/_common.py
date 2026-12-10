@@ -8,6 +8,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+PLUGIN_ROOT = Path(__file__).resolve().parent.parent
+
 
 def project_root(payload: dict) -> Path:
     return Path(os.environ.get("CLAUDE_PROJECT_DIR") or payload.get("cwd") or os.getcwd())
@@ -27,7 +29,8 @@ def tests_command() -> list[str]:
     override = os.environ.get("DESKAPI_HOOK_TESTS")
     if override:
         return shlex.split(override)
-    return [sys.executable, ".claude/skills/deskapi-testing/scripts/run_changed_tests.py"]
+    script = PLUGIN_ROOT / "skills" / "deskapi-testing" / "scripts" / "run_changed_tests.py"
+    return [sys.executable, str(script)]
 
 
 class Unavailable(Exception):

@@ -15,7 +15,7 @@ description: >
 2. Створи міграцію: `docker compose run --rm test alembic revision --autogenerate -m "опис"`.
 3. **Прочитай і виправ** згенерований файл: autogenerate не знає про блокування.
 4. Перевір скриптом і виправ усе знайдене:
-   `python3 .claude/skills/deskapi-migrations/scripts/check_migration.py migrations/versions/<файл>.py`
+   `python3 ${CLAUDE_PLUGIN_ROOT}/skills/deskapi-migrations/scripts/check_migration.py migrations/versions/<файл>.py`
 5. Запусти тести: `docker compose run --rm test`.
 
 ## Правила

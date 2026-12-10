@@ -7,8 +7,8 @@ import sys
 
 import pytest
 
-POST = ".claude/hooks/post_edit_check.py"
-STOP = ".claude/hooks/stop_gate.py"
+POST = "deskapi-plugin/hooks/post_edit_check.py"
+STOP = "deskapi-plugin/hooks/stop_gate.py"
 
 FAKE_RUFF = """
 import sys

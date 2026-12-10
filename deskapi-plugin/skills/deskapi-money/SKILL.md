@@ -21,7 +21,7 @@ description: >
 Запусти й виправ усе, що він знайде:
 
 ```sh
-python3 .claude/skills/deskapi-money/scripts/find_float.py app
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/deskapi-money/scripts/find_float.py app
 ```
 
 ## Деталі

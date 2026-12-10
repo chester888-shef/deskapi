@@ -3,7 +3,7 @@ import sys
 
 import pytest
 
-SCRIPT = ".claude/skills/deskapi-money/scripts/find_float.py"
+SCRIPT = "deskapi-plugin/skills/deskapi-money/scripts/find_float.py"
 
 
 def run(*paths):

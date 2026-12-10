@@ -1,6 +1,6 @@
 # Hooks
 
-Налаштування: [.claude/settings.json](../.claude/settings.json), скрипти: `.claude/hooks/`.
+Налаштування: [hooks.json](../deskapi-plugin/hooks/hooks.json) у плагіні, скрипти поруч у `deskapi-plugin/hooks/` (докладніше про плагін: [plugin.md](plugin.md)). Раніше hooks жили в `.claude/settings.json`; після переходу на плагін там лишився лише `permissions.deny`.
 Кожен hook приймає JSON зі stdin, як у Claude Code, тож перевіряється без моделі.
 
 | Hook | Подія | Що робить |

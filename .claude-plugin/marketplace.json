@@ -1,0 +1,12 @@
+{
+  "name": "deskapi",
+  "owner": { "name": "DeskAPI team" },
+  "description": "Local marketplace for the DeskAPI toolkit plugin.",
+  "plugins": [
+    {
+      "name": "deskapi-toolkit",
+      "source": "./deskapi-plugin",
+      "description": "Skills, hooks, reviewer subagents and MCP config for DeskAPI."
+    }
+  ]
+}

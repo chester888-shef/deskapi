@@ -35,7 +35,7 @@ def select(changed: list[str]) -> list[str]:
             selected |= RELATED[path]
         elif path.startswith("tests/test_") and path.endswith(".py"):
             selected.add(path)
-        elif path.startswith(".claude/skills/deskapi-") and path.endswith(".py"):
+        elif path.startswith("deskapi-plugin/skills/deskapi-") and path.endswith(".py"):
             skill = path.split("/")[2].removeprefix("deskapi-").replace("-", "_")
             selected.add(f"tests/test_skill_{skill}.py")
         elif path.startswith(EVERYTHING_PREFIXES) or path in EVERYTHING_FILES:

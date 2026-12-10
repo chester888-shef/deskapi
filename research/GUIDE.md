@@ -64,7 +64,7 @@ Claude Code це модель, яка в циклі читає запит, ви�
 ### Структура
 
 ```
-.claude/skills/deskapi-money/
+deskapi-plugin/skills/deskapi-money/
 ├── SKILL.md            YAML frontmatter + коротка інструкція
 ├── rounding.md         деталі, читаються за потреби
 └── scripts/check.py    запускається, а не читається в контекст
@@ -81,8 +81,8 @@ Claude Code це модель, яка в циклі читає запит, ви�
 
 | Рівень | Шлях |
 |---|---|
-| особистий | `~/.claude/skills/<name>/SKILL.md` |
-| проєктний | `.claude/skills/<name>/SKILL.md` |
+| особистий | `~/deskapi-plugin/skills/<name>/SKILL.md` |
+| проєктний | `deskapi-plugin/skills/<name>/SKILL.md` |
 | plugin | `<plugin>/skills/<name>/SKILL.md`, виклик `/plugin:name` |
 
 Для однакових назв: enterprise важливіший за особистий, особистий за проєктний
@@ -230,7 +230,7 @@ claude mcp add --transport http <name> <url> --header "Authorization: Bearer $TO
 | | Claude Code | Codex CLI | Cursor | Gemini CLI |
 |---|---|---|---|---|
 | Інструкції проєкту | `CLAUDE.md` | `AGENTS.md` | rules, `AGENTS.md` | `GEMINI.md` (можна й `AGENTS.md`) |
-| Skills (`SKILL.md`) | `.claude/skills/` | `.agents/skills/` | є | `.gemini/skills/`, `.agents/skills/` |
+| Skills (`SKILL.md`) | `deskapi-plugin/skills/` | `.agents/skills/` | є | `.gemini/skills/`, `.agents/skills/` |
 | MCP, конфіг | `.mcp.json` | `config.toml` | `mcp.json` | `settings.json` |
 | Hooks | є | є | є | є |
 | Subagents | є | є (TOML) | є | не перевірено |
@@ -302,7 +302,7 @@ experiments/01-claude-md/     CLAUDE.md: КАВУН
 
 **Що перевіряли:** який skill обере агент, якщо описи майже однакові.
 
-**Як:** два project skills в `experiments/02-similar-skills/.claude/skills/` з однаковим правилом
+**Як:** два project skills в `experiments/02-similar-skills/deskapi-plugin/skills/` з однаковим правилом
 і різними кодовими словами в тілі:
 
 | Skill | description | Кодове слово |

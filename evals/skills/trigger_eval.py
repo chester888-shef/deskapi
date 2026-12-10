@@ -58,6 +58,7 @@ def parse_stream(text: str) -> dict:
                 tools.append(block.get("name"))
                 if block.get("name") == "Skill":
                     name = (block.get("input") or {}).get("skill")
+                    name = name.split(":")[-1] if name else name  # `plugin:skill` -> `skill`
                     if name and name not in fired:
                         fired.append(name)
         elif kind == "result":
@@ -113,7 +114,7 @@ def description_hash() -> str:
     """Fingerprint of the four SKILL.md headers, so a run is tied to the descriptions it tested."""
     digest = hashlib.sha256()
     for skill in SKILLS:
-        text = (ROOT / ".claude/skills" / skill / "SKILL.md").read_text(encoding="utf-8")
+        text = (ROOT / "deskapi-plugin/skills" / skill / "SKILL.md").read_text(encoding="utf-8")
         digest.update(text.split("---")[1].encode())
     return digest.hexdigest()[:12]
 
@@ -176,6 +177,7 @@ def run_one(
     command = [
         "claude", "-p", query["text"],
         "--allowedTools", "Skill,Read",
+        "--plugin-dir", str(ROOT / "deskapi-plugin"),
         "--disallowedTools", DENIED_TOOLS,
         "--strict-mcp-config", "--mcp-config", NO_MCP,
         "--output-format", "stream-json", "--verbose",
