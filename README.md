@@ -3,6 +3,18 @@
 Невеликий бекенд для support-команди: замовлення, платежі (мок), повернення, резерви, промокоди.
 Навколо нього будується агентний тулінг (skills, MCP, hooks).
 
+## Skills для Claude Code
+
+| Skill | Для чого | Скрипт (працює без агента) |
+|---|---|---|
+| `deskapi-money` | правила грошей, округлення | `find_float.py` |
+| `deskapi-migrations` | безпечні міграції | `check_migration.py` |
+| `deskapi-testing` | запуск тестів, конкурентність | `run_changed_tests.py` |
+| `deskapi-new-endpoint` | додавання ендпоінта з правами | `check_auth.py` |
+| `deskapi-secrets` | секрети й шляхи машини перед комітом | `scan_secrets.py --git` |
+
+Результати вимірювань: [evals/skills/NOTES.md](evals/skills/NOTES.md).
+
 ## Запуск
 
 Потрібні Docker із Compose та Python 3 (лише щоб створити `.env`).
