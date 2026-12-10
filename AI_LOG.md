@@ -219,3 +219,9 @@
   (explain_price, get_order, get_sales_report, list_reservations, search_orders), викликав `search_orders` і назвав `total`.
 - **Обмеження:** headless, а не інтерактивний `/mcp`; підключення йшло до вже запущеного контейнера на :8090 (URL за замовчуванням);
   перевірено лише роль analyst; проєктні конектори (Postgres, Playwright, filesystem) цим прогоном не покрито.
+
+## 2026-12-10: звірка гайда з документацією
+- **Що зроблено:** 9 тверджень `research/GUIDE.md` (синтаксис і scopes `claude mcp add`, `.mcp.json`, пріоритет settings, OAuth у специфікації MCP,
+  команди Playwright/Postgres/Sentry/Atlassian/GitHub) звірено з офіційними сторінками одним web-fetch агентом (haiku). Результат: [research/VERIFICATION.md](research/VERIFICATION.md).
+- **Результат:** розбіжностей не знайдено; два уточнення (посилання на чернетку IETF, а не RFC; Atlassian v1 у кнопці Cursor).
+- **Обмеження:** частину відповідей агент узяв зі стислого переказу сторінки, не з тексту (позначено «переказ»); звірено вибірково, Context7/Slack/AWS/Git/Filesystem не чіпали.
