@@ -43,6 +43,13 @@ docker compose run --rm test ruff check .
 | Повторний чек | ні | так | так |
 | Створення промокоду | ні | ні | так |
 
+## Швидкий старт для нового розробника
+```bash
+python3 scripts/onboard.py
+```
+Створює локальні секрети, піднімає API і БД, створює роль БД лише для читання, ставить плагін. Далі
+запустіть `claude` у цій теці й схваліть MCP-сервери з `.mcp.json`. Сценарій демо: [docs/DEMO.md](docs/DEMO.md).
+
 ## Плагін Claude Code
 Скіли, hooks, субагенти-ревʼюери й підключення MCP зібрані в плагін `deskapi-toolkit`
 (`deskapi-plugin/`, каталог `.claude-plugin/marketplace.json`). Встановлення:
