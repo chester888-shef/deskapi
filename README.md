@@ -79,7 +79,7 @@ claude plugin install deskapi-toolkit@deskapi --scope local
 | 2. Evals: quality (сирі дані й звіт) | [evals/skills/quality/](evals/skills/quality/): `results/`, `report.md`, `NOTES.md` |
 | 3. Репо `deskapi-mcp` (тести, Dockerfile, README) | `../deskapi-mcp`: `deskapi_mcp/`, `tests/`, `Dockerfile`, `README.md`; скріншоти Inspector у його `docs/` |
 | 4. Плагін і маркетплейс | [deskapi-plugin/](deskapi-plugin/), [.claude-plugin/marketplace.json](.claude-plugin/marketplace.json), [docs/plugin.md](docs/plugin.md); встановлення в розділі «Плагін Claude Code» вище |
-| 5. Конектори і наскрізний сценарій з аналізом | [docs/connectors.md](docs/connectors.md), [docs/scenario-transcript.md](docs/scenario-transcript.md), [docs/connectors-evidence.md](docs/connectors-evidence.md) |
+| 5. Конектори і наскрізний сценарій з аналізом | [docs/connectors.md](docs/connectors.md), [docs/scenario-transcript.md](docs/scenario-transcript.md), [повний транскрипт і сирий стрім](docs/scenario-transcript-full.md), [docs/connectors-evidence.md](docs/connectors-evidence.md) |
 | 5. Субагенти: приклад знахідок | [docs/subagents.md](docs/subagents.md), [docs/subagents-demo/](docs/subagents-demo/) |
 | 6. Рішення і журнал роботи з ШІ | [DECISIONS.md](DECISIONS.md), [AI_LOG.md](AI_LOG.md) |
 | 7. Демо 20 хв | [docs/DEMO.md](docs/DEMO.md) |

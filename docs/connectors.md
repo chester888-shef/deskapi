@@ -67,7 +67,12 @@ not a security boundary"). Сильніша гарантія була б у ме
 
 # Наскрізний сценарій: ISSUE-1 (2026-12-10)
 
-Транскрипт: [scenario-transcript.md](scenario-transcript.md). Виправлення лежить у гілці
+Транскрипт: [scenario-transcript.md](scenario-transcript.md) (скорочений). Є й **другий прогін** (2026-12-11) із
+збереженим сирим стрімом: [scenario-transcript-full.md](scenario-transcript-full.md),
+[scenario-raw/issue-1.jsonl.gz](scenario-raw/issue-1.jsonl.gz): 26 ходів, 102 с, $0.31, ізольований стенд; результат
+перевірено окремо (238 passed, `ruff` чистий, на живому API 403 і один рядок `refund_denied`, у коміті немає `Co-Authored-By`).
+У другому прогоні агент **жодного разу не викликав `Skill`** (хуки спрацювали), тож твердження про skills нижче
+стосується першого прогону. Виправлення лежить у гілці
 `fix/audit-refused-refunds` (коміт `22b7b57`, згодом злито в `master`, без push; у транскрипті описано стан на момент сценарію).
 
 Агент (модель Sonnet, `claude -p`, роль `support`) пройшов тікет за 37 ходів, 133 с, **$0.43**:
