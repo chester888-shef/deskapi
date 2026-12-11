@@ -35,7 +35,7 @@ def streamed_skills(path: str) -> set[str]:
 
 def main() -> None:
     queries = {q["id"]: q for q in json.loads((HERE / "queries.json").read_text())["queries"]}
-    for iteration in ("v1", "v2", "v3", "v4-secrets", "v5-secrets"):
+    for iteration in ("v1", "v2", "v3", "v4-secrets", "v5-secrets", "v6-secrets"):
         files = sorted(glob.glob(str(HERE / "raw" / iteration / "*.json")))
         records = [json.loads(Path(f).read_text()) for f in files]
         mismatches = sum(

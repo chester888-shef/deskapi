@@ -182,6 +182,12 @@ def sanitize(text: str) -> str:
                 text = text.replace(value, "<redacted>")
     for pattern, replacement in _LOCAL:
         text = pattern.sub(replacement, text)
+    # Agents sometimes grep for the user's own name: patterns kept in an untracked local file.
+    private = HERE / ".private-tokens"
+    if private.exists():
+        for line in private.read_text().splitlines():
+            if line.strip() and not line.startswith("#"):
+                text = re.sub(line.strip(), "<private>", text)
     return text
 
 
