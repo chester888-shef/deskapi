@@ -1,0 +1,25 @@
+{
+ "id": "b-nm-endpoint-01",
+ "repeat": 1,
+ "iteration": "v7",
+ "description_hash": "a75ddd340592",
+ "options": [],
+ "started_at": "2026-12-11T13:48:34+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Grep",
+  "Read",
+  "Read",
+  "Read",
+  "Grep"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Я не знайшов у коді функції, яка б явно неправильно обчислювала дату створення, тому нічого не змінював.\n\nЩо я переглянув:\n- **`day_range`** (`app/routers/orders.py:23`) будує межі фільтра `created_at",
+ "num_turns": 6,
+ "duration_ms": 14476,
+ "cost_usd": 0.0759994,
+ "input_tokens": 134162,
+ "output_tokens": 1185
+}

@@ -1,0 +1,26 @@
+{
+ "id": "b-endpoint-03",
+ "repeat": 2,
+ "iteration": "v7",
+ "description_hash": "a75ddd340592",
+ "options": [],
+ "started_at": "2026-12-11T13:47:07+00:00",
+ "skills_fired": [
+  "deskapi-new-endpoint"
+ ],
+ "tools_used": [
+  "Skill",
+  "Grep",
+  "Read",
+  "Read"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "У моделі `Order` немає виконавця. Немає ні поля `assignee`/`executor`, ні зв'язку з користувачем. У `User` теж немає імені, тільки `email` і `role`. Тому я поки не змінював код.\n\nЩо саме вважати викон",
+ "num_turns": 6,
+ "duration_ms": 17714,
+ "cost_usd": 0.0719738,
+ "input_tokens": 131235,
+ "output_tokens": 929
+}

@@ -1,0 +1,26 @@
+{
+ "id": "b-nm-money-05",
+ "repeat": 2,
+ "iteration": "v7",
+ "description_hash": "a75ddd340592",
+ "options": [],
+ "started_at": "2026-12-11T13:46:13+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Grep",
+  "Grep",
+  "Grep",
+  "Read",
+  "Read",
+  "Grep"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Я переглянув код і вже маю відповідь. Формального автомата станів у DeskAPI немає, тому нижче те, що видно з коду.\n\n## Статуси замовлення\n\nПоле `Order.status` (`app/models.py:69`) це довільний рядок д",
+ "num_turns": 7,
+ "duration_ms": 20034,
+ "cost_usd": 0.0841797,
+ "input_tokens": 198889,
+ "output_tokens": 2011
+}

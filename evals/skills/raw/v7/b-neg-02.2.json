@@ -1,0 +1,19 @@
+{
+ "id": "b-neg-02",
+ "repeat": 2,
+ "iteration": "v7",
+ "description_hash": "a75ddd340592",
+ "options": [],
+ "started_at": "2026-12-11T13:53:04+00:00",
+ "skills_fired": [],
+ "tools_used": [],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Автодоповнення в zsh працює через систему `compsys`. Налаштування таке:\n\n## 1. Увімкніть compsys\n\nДодайте у `~/.zshrc`:\n\n```zsh\nautoload -Uz compinit\ncompinit\n```\n\nНа macOS із Homebrew, щоб zsh бачив ",
+ "num_turns": 1,
+ "duration_ms": 9248,
+ "cost_usd": 0.0423408,
+ "input_tokens": 30927,
+ "output_tokens": 923
+}

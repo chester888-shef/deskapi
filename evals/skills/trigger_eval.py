@@ -210,8 +210,11 @@ def command_sanitize(args) -> int:
     return 0
 
 
+QUERIES_FILE = "queries.json"  # `--queries FILE` (before the command): another set in this folder
+
+
 def load_queries() -> dict[str, dict]:
-    data = json.loads((HERE / "queries.json").read_text(encoding="utf-8"))
+    data = json.loads((HERE / QUERIES_FILE).read_text(encoding="utf-8"))
     return {q["id"]: q for q in data["queries"]}
 
 
@@ -451,7 +454,9 @@ def command_report(args) -> int:
 
 
 def main(argv: list[str]) -> int:
+    global QUERIES_FILE
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--queries", default=QUERIES_FILE, help="query set file in evals/skills/")
     sub = parser.add_subparsers(dest="command", required=True)
     run = sub.add_parser("run")
     run.add_argument("--iteration", required=True)
@@ -477,6 +482,7 @@ def main(argv: list[str]) -> int:
     report.add_argument("--repeats", type=int, default=3)
     report.add_argument("--only", help="comma-separated query id prefixes to include")
     args = parser.parse_args(argv)
+    QUERIES_FILE = Path(args.queries).name  # a bare file name: the set must live in this folder
     commands = {
         "run": command_run,
         "report": command_report,

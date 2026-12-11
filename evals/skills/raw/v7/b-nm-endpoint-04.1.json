@@ -1,0 +1,23 @@
+{
+ "id": "b-nm-endpoint-04",
+ "repeat": 1,
+ "iteration": "v7",
+ "description_hash": "a75ddd340592",
+ "options": [],
+ "started_at": "2026-12-11T13:49:09+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Grep",
+  "Read",
+  "Grep"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Перевірка токена живе в `app/auth.py`. Це звичайна bearer-автентифікація через залежності FastAPI.\n\n## Потік перевірки\n\n1. **Витягання токена** (`auth.py:12`). `HTTPBearer(auto_error=False)` читає заг",
+ "num_turns": 4,
+ "duration_ms": 17550,
+ "cost_usd": 0.0591892,
+ "input_tokens": 94399,
+ "output_tokens": 1421
+}

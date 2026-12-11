@@ -1,0 +1,28 @@
+{
+ "id": "b-testing-01",
+ "repeat": 3,
+ "iteration": "v7",
+ "description_hash": "a75ddd340592",
+ "options": [],
+ "started_at": "2026-12-11T13:52:29+00:00",
+ "skills_fired": [
+  "deskapi-testing"
+ ],
+ "tools_used": [
+  "Skill",
+  "Grep",
+  "Read",
+  "Read",
+  "Grep",
+  "Grep"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Я не додавав цей тест, бо в DeskAPI зараз немає сутності «клієнт», від імені якої можна робити запити.\n\n- Ролі в `app/models.py:34` тільки `manager`, `support` та `analyst`. Це співробітники.\n- `custo",
+ "num_turns": 8,
+ "duration_ms": 20400,
+ "cost_usd": 0.07265809999999999,
+ "input_tokens": 132315,
+ "output_tokens": 1462
+}

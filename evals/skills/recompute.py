@@ -34,8 +34,10 @@ def streamed_skills(path: str) -> set[str]:
 
 
 def main() -> None:
-    queries = {q["id"]: q for q in json.loads((HERE / "queries.json").read_text())["queries"]}
-    for iteration in ("v1", "v2", "v3", "v4-secrets", "v5-secrets", "v6-secrets"):
+    queries = {}  # queries.json (v1-v6) and the hold-out set queries-b.json (v7); no id overlap
+    for name in ("queries.json", "queries-b.json"):
+        queries |= {q["id"]: q for q in json.loads((HERE / name).read_text())["queries"]}
+    for iteration in ("v1", "v2", "v3", "v4-secrets", "v5-secrets", "v6-secrets", "v7"):
         files = sorted(glob.glob(str(HERE / "raw" / iteration / "*.json")))
         records = [json.loads(Path(f).read_text()) for f in files]
         mismatches = sum(

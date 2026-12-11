@@ -1,0 +1,19 @@
+{
+ "id": "b-neg-01",
+ "repeat": 1,
+ "iteration": "v7",
+ "description_hash": "a75ddd340592",
+ "options": [],
+ "started_at": "2026-12-11T13:52:52+00:00",
+ "skills_fired": [],
+ "tools_used": [],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "**Список (`list`)** і **кортеж (`tuple`)** — це впорядковані колекції, але з ключовою різницею:\n\n| | Список | Кортеж |\n|---|---|---|\n| Синтаксис | `[1, 2, 3]` | `(1, 2, 3)` |\n| Змінюваність | змінюван",
+ "num_turns": 1,
+ "duration_ms": 7445,
+ "cost_usd": 0.0397449,
+ "input_tokens": 30923,
+ "output_tokens": 665
+}

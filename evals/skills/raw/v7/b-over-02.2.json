@@ -1,0 +1,29 @@
+{
+ "id": "b-over-02",
+ "repeat": 2,
+ "iteration": "v7",
+ "description_hash": "a75ddd340592",
+ "options": [],
+ "started_at": "2026-12-11T13:50:09+00:00",
+ "skills_fired": [
+  "deskapi-money"
+ ],
+ "tools_used": [
+  "Grep",
+  "Skill",
+  "Read",
+  "Read",
+  "Grep",
+  "Read",
+  "Grep"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Звіт `/reports/sales` уже повертає `discount_cents`. Це сума знижок за вибраний період `date_from`–`date_to`, тож для запиту на один місяць вона й дає місячну суму. Нічого додавати не треба.\n\nНе знаю,",
+ "num_turns": 9,
+ "duration_ms": 16470,
+ "cost_usd": 0.07092760000000001,
+ "input_tokens": 132605,
+ "output_tokens": 1316
+}

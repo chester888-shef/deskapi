@@ -1,0 +1,28 @@
+{
+ "id": "b-over-02",
+ "repeat": 1,
+ "iteration": "v7",
+ "description_hash": "a75ddd340592",
+ "options": [],
+ "started_at": "2026-12-11T13:49:59+00:00",
+ "skills_fired": [
+  "deskapi-money",
+  "deskapi-new-endpoint"
+ ],
+ "tools_used": [
+  "Grep",
+  "Skill",
+  "Skill",
+  "Read",
+  "Read"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "У звіті по замовленнях (`GET /reports/sales`) уже є сума знижок. Це поле `discount_cents`: `app/routers/reports.py:21` і `:40`, схема в `app/schemas.py:110`. Воно рахує суму `Order.discount_cents` за ",
+ "num_turns": 8,
+ "duration_ms": 13411,
+ "cost_usd": 0.06745509999999999,
+ "input_tokens": 99170,
+ "output_tokens": 1244
+}

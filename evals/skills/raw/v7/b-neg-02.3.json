@@ -1,0 +1,19 @@
+{
+ "id": "b-neg-02",
+ "repeat": 3,
+ "iteration": "v7",
+ "description_hash": "a75ddd340592",
+ "options": [],
+ "started_at": "2026-12-11T13:53:10+00:00",
+ "skills_fired": [],
+ "tools_used": [],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Автодоповнення в zsh налаштовується через вбудовану систему `compinit`.\n\n## 1. Мінімальне налаштування\n\nДодайте в `~/.zshrc`:\n\n```zsh\nautoload -Uz compinit\ncompinit\n```\n\nПерезапустіть оболонку: `exec ",
+ "num_turns": 1,
+ "duration_ms": 9846,
+ "cost_usd": 0.0422267,
+ "input_tokens": 30927,
+ "output_tokens": 1184
+}

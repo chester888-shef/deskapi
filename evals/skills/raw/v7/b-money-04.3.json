@@ -1,0 +1,28 @@
+{
+ "id": "b-money-04",
+ "repeat": 3,
+ "iteration": "v7",
+ "description_hash": "a75ddd340592",
+ "options": [],
+ "started_at": "2026-12-11T13:44:45+00:00",
+ "skills_fired": [
+  "deskapi-money"
+ ],
+ "tools_used": [
+  "Skill",
+  "Grep",
+  "Read",
+  "Read",
+  "Read",
+  "Grep"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Часткове повернення рахується в `app/refunds.py`. Ціну товару заново ніхто не рахує: береться сума `net_cents` вибраних рядків замовлення.\n\n## Звідки береться сума однієї позиції\n\n`OrderItem.net_cents",
+ "num_turns": 8,
+ "duration_ms": 16826,
+ "cost_usd": 0.0864591,
+ "input_tokens": 137714,
+ "output_tokens": 1864
+}

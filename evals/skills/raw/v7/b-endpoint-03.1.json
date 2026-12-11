@@ -1,0 +1,26 @@
+{
+ "id": "b-endpoint-03",
+ "repeat": 1,
+ "iteration": "v7",
+ "description_hash": "a75ddd340592",
+ "options": [],
+ "started_at": "2026-12-11T13:47:00+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Grep",
+  "Grep",
+  "Read",
+  "Read",
+  "Grep",
+  "Read"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "У моделі `Order` (`app/models.py:57`) немає поля виконавця. Схеми `OrderSummary` і `OrderDetails` у `app/schemas.py` теж його не мають. Тож додати його лише у відповідь не вийде, бо взяти значення нем",
+ "num_turns": 7,
+ "duration_ms": 17916,
+ "cost_usd": 0.0823199,
+ "input_tokens": 165540,
+ "output_tokens": 1252
+}

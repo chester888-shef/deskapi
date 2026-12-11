@@ -1,0 +1,23 @@
+{
+ "id": "b-nm-money-02",
+ "repeat": 1,
+ "iteration": "v7",
+ "description_hash": "a75ddd340592",
+ "options": [],
+ "started_at": "2026-12-11T13:45:27+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Grep",
+  "Grep",
+  "Grep"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "Я не знайшов у проєкті тексту помилки про відсутність товару в наявності. Пошук за `out of stock`, `insufficient stock`, `stock`, `inventory` і `detail=` у `app/` нічого такого не дав. Код має лише мо",
+ "num_turns": 4,
+ "duration_ms": 14131,
+ "cost_usd": 0.0576541,
+ "input_tokens": 127033,
+ "output_tokens": 815
+}

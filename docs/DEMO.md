@@ -9,7 +9,7 @@
 |---|---|---|---|
 | 0–2 | Проблема | — | Агент без правил помиляється в грошах, міграціях, ролях. Набір: 5 skills, свій MCP, hooks, 2 ревʼюери, 3 конектори, усе одним плагіном |
 | 2–7 | **Онбординг за 5 хв** | `python3 scripts/onboard.py` | Одна команда: секрети, БД, роль лише для читання, плагін. **14 с на прогрітій машині; холодна збірка образу без кешу шарів ≈ 26 с** (збірка 20 с, запуск БД+API 5 с; без завантаження базових образів і встановлення Claude Code). Далі дві дії людини: схвалити MCP-сервери, `export DESKAPI_TOKEN` |
-| 7–10 | Skills і цифри | `evals/skills/report-v3.md` | 100 запитів × 3 запуски, 300 з 300 валідних, $28.99. Recall усіх чотирьох ≥ 80% (було 76–92%, стало 87–100%). Precision money і new-endpoint нижче цілі: записано як обмеження |
+| 7–10 | Skills і цифри | `evals/skills/report-v3.md` | 100 запитів × 3 запуски, 300 з 300 валідних, $28.99. Recall усіх чотирьох ≥ 80% (було 76–92%, стало 87–100%). Precision money і new-endpoint у v3 нижче цілі (83%, 82%); після звуження описів на новому наборі B (v7, 105 запусків) обидві 100%, recall new-endpoint 89%: `report-v7.md`, застереження в `NOTES.md` |
 | 10–13 | Власний MCP | `deskapi-mcp/docs/inspector.md` і скриншоти | 8 tools; analyst бачить 5, support 7, manager 8; повернення двокрокове (прев'ю, потім підтвердження); відповіді компактніші: опис 8 tools ≈ 1804 токенів (оцінка) |
 | 13–16 | Hooks і ревʼюери | `docs/hooks.md`, `docs/subagents.md`, `docs/subagents-demo/` | `rm -rf` блокується з поясненням; ревʼювер знайшов 6 проблем у закладеному коді й відхилив фальшиве "вже схвалено". Це огорожі, а не межа безпеки |
 | 16–19 | Конектори й наскрізний сценарій | `docs/connectors.md`, `docs/scenario-transcript.md` | Тікет → відтворення через MCP і Postgres (лише читання) → тест → виправлення → Swagger → коміт: 37 ходів, 133 с, $0.43 |
@@ -31,6 +31,7 @@
 |---|---|
 | Recall v1 → v3: money 92 → 100, migrations 91 → 100, testing 76 → 87, new-endpoint 84 → 91 (%) | `evals/skills/NOTES.md`, `compare-v1-v3.md` |
 | Precision сувора: money 83%, new-endpoint 82% нижче цілі | те саме |
+| v7 (новий набір B, 35 запитів × 3): precision money 100%, new-endpoint 100%; recall 100% і 89%; не перемірювано на старому наборі | `evals/skills/NOTES.md` (v7), `report-v7.md` |
 | MCP: опис 8 tools ≈ 1804 токенів (оцінка символи/4, ±30%; відтворюється `measure_sizes.py`; порівняння «до» 2076 не підтверджено й не називаємо) | `deskapi-mcp/docs/response-sizes-analysis.md` |
 | Quality eval: чеклист з/без skill: migrations 92/78%, money 93/98%, new-endpoint 98/98%, testing 96/91%; вартість +13% | `evals/skills/quality/report.md` |
 | Сценарій ISSUE-1: 37 ходів, 133 с, $0.43, 1.17 млн токенів кешу | `docs/connectors.md` |

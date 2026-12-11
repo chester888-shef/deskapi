@@ -1,0 +1,26 @@
+{
+ "id": "b-migr-03",
+ "repeat": 1,
+ "iteration": "v7",
+ "description_hash": "a75ddd340592",
+ "options": [],
+ "started_at": "2026-12-11T13:52:14+00:00",
+ "skills_fired": [
+  "deskapi-migrations"
+ ],
+ "tools_used": [
+  "Grep",
+  "Skill",
+  "Grep",
+  "Read"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "У моделях і схемах немає поля з назвою компанії. Пошук `company` по `*.py` нічого не знайшов. Найближчі за змістом поля такі:\n\n- `orders.customer_name` (`String(255)`, `app/models.py:67`). Воно вже до",
+ "num_turns": 6,
+ "duration_ms": 13463,
+ "cost_usd": 0.061603399999999996,
+ "input_tokens": 96920,
+ "output_tokens": 893
+}

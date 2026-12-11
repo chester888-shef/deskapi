@@ -1,0 +1,26 @@
+{
+ "id": "b-nm-money-05",
+ "repeat": 1,
+ "iteration": "v7",
+ "description_hash": "a75ddd340592",
+ "options": [],
+ "started_at": "2026-12-11T13:46:01+00:00",
+ "skills_fired": [],
+ "tools_used": [
+  "Grep",
+  "Grep",
+  "Glob",
+  "Grep",
+  "Grep",
+  "Read"
+ ],
+ "model": "claude-sonnet-5-5",
+ "claude_code_version": "2.1.339",
+ "is_error": false,
+ "result_text": "У коді немає ні переліку статусів замовлення, ні таблиці дозволених переходів. Нижче те, що можна відновити з коду.\n\n## Які статуси трапляються\n\n`Order.status` — це звичайний рядок `String(32)` з інде",
+ "num_turns": 7,
+ "duration_ms": 26645,
+ "cost_usd": 0.08554029999999999,
+ "input_tokens": 164067,
+ "output_tokens": 1958
+}
