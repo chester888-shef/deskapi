@@ -16,7 +16,24 @@
 | 8 | Atlassian: `https://mcp.atlassian.com/v2/mcp`, OAuth 2.1 або API-токен | support.atlassian.com (Rovo MCP) | `v2/mcp` підтверджено. Увага: кнопка встановлення для Cursor на тій самій сторінці досі кодує `v1/mcp`; сторінка пише, що v1 перейде на v2 tools 2027-03-01. API-токен: «optional» |
 | 9 | GitHub: `https://api.githubcopilot.com/mcp/readonly`, образ `ghcr.io/github/github-mcp-server` з `--read-only` | github.com/github/github-mcp-server | URL (у `docs/remote-server.md`, не в README), образ і прапорець: дослівно. Приклад `docker run ... --read-only` не бачили |
 
+## Друга звірка (2026-12-11): решта гайда
+
+Спосіб той самий (web-fetch, haiku). Що виявилось і що виправлено в [GUIDE.md](GUIDE.md):
+
+| Твердження | Результат |
+|---|---|
+| Рівні CLAUDE.md (managed на macOS, user, project, `CLAUDE.local.md`, вкладений) | Підтверджено дослівно (memory). Вкладений завантажується, коли агент читає/пише файл у тій теці |
+| Де лежать skills | **Помилка в гайді, виправлено:** особистий `~/.claude/skills/<name>/SKILL.md`, проєктний `.claude/skills/<name>/SKILL.md` (раніше було `~/deskapi-plugin/...`). Plugin: `/plugin-name:skill-name` і пріоритет «enterprise > personal > project»: дослівно |
+| `disable-model-invocation`, ліміт 500 рядків | Лише з переказу сторінки (дослівної цитати немає) |
+| Filesystem і Git (команди) | Пакети й прапорці `--repository` підтверджено лише в прикладах JSON-конфігів, не як рядок команди; застереження «educational, not production-ready»: дослівно |
+| Context7 | URL підтверджено. **Виправлено:** ключ «рекомендований для вищих лімітів», а не «необов'язковий» (слова optional на сторінці немає) |
+| Slack | URL, OAuth, застосунок із фіксованим app ID: дослівно. Додатково: лише Marketplace/internal-застосунки, без SSE і DCR |
+| AWS | `uvx awslabs.aws-documentation-mcp-server@latest` є лише в закодованих посиланнях встановлення. **Виправлено:** `AWS_PROFILE` не потрібен серверу документації; сторінка вказує наступника (Agent Toolkit for AWS) |
+| Codex: `AGENTS.md`, `.agents/skills`, `config.toml`, режими sandbox | `AGENTS.md`: дослівно; `.agents/skills`, `config.toml`: переказ. Назви режимів sandbox на двох сторінках різні, актуальну не з'ясовано |
+| Gemini CLI: `GEMINI.md`, `.gemini/skills/`, `settings.json` для MCP | **Не підтверджено** (сторінка конфігурації дала 404). Лише `context.fileName` для `AGENTS.md` у `.gemini/settings.json`: за agents.md. У гайді позначено |
+| agents.md | Cursor, Codex, Gemini CLI у списку є; Claude Code у списку немає |
+
 ## Не звірено
-Context7, Slack, AWS, Git і Filesystem-сервери (назви пакетів і URL), рівні CLAUDE.md, розділ про skills, порівняння з Cursor/Codex,
-і всі 5 експериментів (вони відтворювані локально, а не за документацією). Висновків про розбіжності в гайді ця звірка не виявила,
-але вона вибіркова й частково спирається на перекази сторінок.
+Cursor (підсторінки), Gemini CLI (джерела не відкрились), повний текст сторінки skills (сторінка обрізана), ознаки «Hooks/Subagents/Plugins» у таблиці порівняння,
+і всі 5 експериментів (вони відтворювані локально, а не за документацією). Перша звірка розбіжностей не виявила, друга знайшла три (шлях skills, ключ Context7, `AWS_PROFILE`) і позначила непідтверджене про Gemini.
+Обидві вибіркові й частково спираються на перекази сторінок.

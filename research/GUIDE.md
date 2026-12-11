@@ -81,8 +81,8 @@ deskapi-plugin/skills/deskapi-money/
 
 | Рівень | Шлях |
 |---|---|
-| особистий | `~/deskapi-plugin/skills/<name>/SKILL.md` |
-| проєктний | `deskapi-plugin/skills/<name>/SKILL.md` |
+| особистий | `~/.claude/skills/<name>/SKILL.md` |
+| проєктний | `.claude/skills/<name>/SKILL.md` |
 | plugin | `<plugin>/skills/<name>/SKILL.md`, виклик `/plugin:name` |
 
 Для однакових назв: enterprise важливіший за особистий, особистий за проєктний
@@ -182,11 +182,11 @@ claude mcp add --transport http <name> <url> --header "Authorization: Bearer $TO
 | [Playwright](https://github.com/microsoft/playwright-mcp) | керування браузером | `claude mcp add playwright npx @playwright/mcp@latest` | без входу | сам не є межею безпеки; `browser_run_code_unsafe` = виконання коду; injection із вебсторінок | лише локальні адреси, `--isolated` |
 | [Filesystem](https://github.com/modelcontextprotocol/servers) | файли в дозволених теках | `npx -y @modelcontextprotocol/server-filesystem <тека>` | перелік тек | зміна чи витік файлів; це еталонна реалізація, не для production | лише тека проєкту |
 | [Git](https://github.com/modelcontextprotocol/servers) | читання та зміна репозиторію | `uvx mcp-server-git --repository <шлях>` | шлях до репо | injection із повідомлень комітів; зміна історії | з підтвердженням |
-| [Context7](https://github.com/upstash/context7) | актуальна документація бібліотек | `https://mcp.context7.com/mcp` | ключ необов'язковий | якість і безпека чужих текстів не гарантовані | не має |
+| [Context7](https://github.com/upstash/context7) | актуальна документація бібліотек | `https://mcp.context7.com/mcp` | ключ рекомендований (вищі ліміти) | якість і безпека чужих текстів не гарантовані | не має |
 | [Sentry](https://mcp.sentry.dev/) | помилки та продуктивність | `claude mcp add --transport http sentry https://mcp.sentry.dev/mcp/<org>/<project>` | OAuth | injection із тексту помилок, персональні дані | ні |
 | [Atlassian](https://github.com/atlassian/atlassian-mcp-server) | Jira, Confluence та інше | `claude mcp add --transport http atlassian https://mcp.atlassian.com/v2/mcp` | OAuth 2.1 або API-токен, групи прав | injection із тикетів, витік | лише коментарі; delete вимкнено типово |
 | [Slack](https://docs.slack.dev/ai/slack-mcp-server) | пошук і надсилання повідомлень | `https://mcp.slack.com/mcp` | OAuth зареєстрованого застосунку | injection із повідомлень; надсилання від твого імені | ні, лише чернетки |
-| [AWS](https://github.com/awslabs/mcp) | документація та сервіси AWS | напр. `uvx awslabs.aws-documentation-mcp-server@latest` | IAM, `AWS_PROFILE` | зміна інфраструктури й витрати | ні; окрема read-only роль |
+| [AWS](https://github.com/awslabs/mcp) | документація та сервіси AWS | напр. `uvx awslabs.aws-documentation-mcp-server@latest` | IAM, `AWS_PROFILE` (для серверів із доступом до акаунта; сервер документації його не потребує); сторінка вказує наступника, Agent Toolkit for AWS | зміна інфраструктури й витрати | ні; окрема read-only роль |
 
 Старий еталонний Postgres-сервер [архівовано](https://github.com/modelcontextprotocol/servers-archived),
 його не використовуємо.
@@ -229,8 +229,8 @@ claude mcp add --transport http <name> <url> --header "Authorization: Bearer $TO
 
 | | Claude Code | Codex CLI | Cursor | Gemini CLI |
 |---|---|---|---|---|
-| Інструкції проєкту | `CLAUDE.md` | `AGENTS.md` | rules, `AGENTS.md` | `GEMINI.md` (можна й `AGENTS.md`) |
-| Skills (`SKILL.md`) | `deskapi-plugin/skills/` | `.agents/skills/` | є | `.gemini/skills/`, `.agents/skills/` |
+| Інструкції проєкту | `CLAUDE.md` | `AGENTS.md` | rules, `AGENTS.md` | `GEMINI.md` (не підтверджено); `AGENTS.md` можна підключити через `context.fileName` у `.gemini/settings.json` (за agents.md) |
+| Skills (`SKILL.md`) | `.claude/skills/`, у plugin `skills/` | `.agents/skills/` | є | `.gemini/skills/`, `.agents/skills/` (не підтверджено) |
 | MCP, конфіг | `.mcp.json` | `config.toml` | `mcp.json` | `settings.json` |
 | Hooks | є | є | є | є |
 | Subagents | є | є (TOML) | є | не перевірено |
