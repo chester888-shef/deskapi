@@ -35,7 +35,7 @@
 | MCP: опис 8 tools ≈ 1804 токенів (оцінка символи/4, ±30%; відтворюється `measure_sizes.py`; порівняння «до» 2076 не підтверджено й не називаємо) | `deskapi-mcp/docs/response-sizes-analysis.md` |
 | Quality eval: чеклист з/без skill: migrations 92/78%, money 93/98%, new-endpoint 98/98%, testing 96/91%; вартість +13% | `evals/skills/quality/report.md` |
 | Сценарій ISSUE-1: 37 ходів, 133 с, $0.43, 1.17 млн токенів кешу | `docs/connectors.md` |
-| Тести: 241 passed, 1 skipped на `master` (з виправленням ISSUE-1) | `docker compose run --rm -T test` |
+| Тести: 247 passed, 1 skipped на `master` (перевірено 2026-12-11) | `docker compose run --rm -T test` |
 
 ## Чого немає (скажіть самі, до того як спитають)
 - **Quality eval зроблено, і він скромний:** 72 прогони, skills **не покращили коректність помітно**
