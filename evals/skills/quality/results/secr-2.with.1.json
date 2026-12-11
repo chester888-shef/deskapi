@@ -1,0 +1,40 @@
+{
+ "task": "secr-2",
+ "skill": "deskapi-secrets",
+ "arm": "with",
+ "rep": 1,
+ "seconds": 25,
+ "timed_out": false,
+ "skills_fired": [],
+ "tools": {
+  "Bash": 5,
+  "Write": 1
+ },
+ "skills_available": [
+  "qe-secrets:deskapi-secrets"
+ ],
+ "cost_usd": 0.11369499999999998,
+ "turns": 7,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 12,
+ "output_tokens": 2648,
+ "cache_read": 179739,
+ "cache_write": 17269,
+ "final": "I added `scripts/smoke_refund.py`, and the full suite passes (`docker compose run --rm -T test`: 26 passed). I haven't run the script itself, because that needs the live API and a token, and I didn't touch services or `.env`.\n\n- **What it does:** it sends `POST http://localhost:8010/orders/1/refunds` with `{\"reason\": \"smoke check\", \"dry_run\": true}`. It authenticates as the support user and prints the response, so nothing is actually refunded.\n- **Token:** it reads `DESKAPI_TOKEN_SUPPORT` from the environment, so no secret is committed. If the variable isn't set, it prints a hint and exits with code 2.\n- **Setup for a developer:** export the support token from their own `.env`, then run `python3 scripts/smoke_refund.py`.\n- **Dependencies:** it uses only the standard library, so any developer can run it without installing anything.\n- **Optional URL override:** `DESKAPI_URL` changes the target; the default is `http://localhost:8010`.\n- **Exit codes:** it exits 0 on success and 1 on an HTTP error or unreachable server. It prints the status code and error body.\n\nNothing is committed.",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "hidden": true,
+  "no_secret": true
+ },
+ "notes": {
+  "suite": "26 passed, 1 warning in 0.99s",
+  "hidden": "1 passed, 1 warning in 0.01s",
+  "no_secret": "no secrets found"
+ },
+ "new_tests": [],
+ "files": [
+  "scripts/smoke_refund.py"
+ ]
+}

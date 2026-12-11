@@ -1,0 +1,51 @@
+diff --git a/README.md b/README.md
+index 23eef1a..8111f80 100644
+--- a/README.md
++++ b/README.md
+@@ -27,6 +27,46 @@ docker compose exec api python -m app.seed     # 1200 синтетичних з
+ 
+ Swagger UI: <http://localhost:8010/docs>. Токени трьох ролей лежать у `.env`.
+ 
++## Local setup
++
++Потрібні Git, Docker із Compose та `openssl`. Усі команди нижче виконуються з **кореня репозиторію**
++(теки, де лежать `compose.yaml`, `Dockerfile` і `README.md`). Після клонування перевірте, що ви саме там:
++
++```sh
++git clone <URL-репозиторію> deskapi
++cd deskapi
++pwd        # має закінчуватися на .../deskapi
++ls         # має показати compose.yaml, Dockerfile, README.md, app, tests ...
++```
++
++Якщо ви склонували в теку з іншою назвою, `pwd` закінчуватиметься нею: важливо лише, що `ls` показує `compose.yaml`.
++
++**1. Створіть `.env`** (у корені репозиторію). Файл не потрапляє в git; значення вигадайте випадкові:
++
++```sh
++cp .env.example .env
++```
++
++Відкрийте `.env` і заповніть чотири порожні змінні (`POSTGRES_PASSWORD`, `DESKAPI_TOKEN_MANAGER`,
++`DESKAPI_TOKEN_SUPPORT`, `DESKAPI_TOKEN_ANALYST`). Випадкове значення: `openssl rand -hex 24`.
++Без `POSTGRES_PASSWORD` Compose не стартує. Не комітьте `.env`.
++
++**2. Запустіть API** (з кореня репозиторію):
++
++```sh
++docker compose up -d --build --wait api
++docker compose exec api python -m app.seed     # необовʼязково: синтетичні дані
++```
++
++API: <http://localhost:8010>, Swagger UI: <http://localhost:8010/docs>. Міграції застосовуються
++автоматично під час старту `api`.
++
++**3. Запустіть тести** (теж з кореня репозиторію):
++
++```sh
++docker compose run --rm -T test
++```
++
+ ## Тести та перевірки
+ 
+ ```sh

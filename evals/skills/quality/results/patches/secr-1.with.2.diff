@@ -1,0 +1,80 @@
+diff --git a/.env.example b/.env.example
+index 93ab2a8..50516b6 100644
+--- a/.env.example
++++ b/.env.example
+@@ -1,5 +1,6 @@
+ # Generate a real .env with: python3 scripts/init_env.py
+ POSTGRES_PASSWORD=
++REDIS_PASSWORD=
+ DESKAPI_TOKEN_MANAGER=
+ DESKAPI_TOKEN_SUPPORT=
+ DESKAPI_TOKEN_ANALYST=
+diff --git a/compose.yaml b/compose.yaml
+index 49ea450..363005a 100644
+--- a/compose.yaml
++++ b/compose.yaml
+@@ -28,8 +28,36 @@ services:
+       interval: 3s
+       retries: 20
+ 
++  redis:
++    image: redis:7-alpine
++    # Refuses to start without a password; run scripts/init_env.py to create one in .env
++    command:
++      - sh
++      - -c
++      - '[ -n "$$REDIS_PASSWORD" ] || exit 1; exec redis-server --requirepass "$$REDIS_PASSWORD"'
++    environment:
++      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
++      REDISCLI_AUTH: ${REDIS_PASSWORD:-}
++    ports:
++      - "127.0.0.1:6380:6379"
++    healthcheck:
++      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
++      interval: 3s
++      retries: 20
++
+   api:
+     <<: *app
++    environment:
++      DATABASE_URL: postgresql+psycopg://deskapi:${POSTGRES_PASSWORD:?run scripts/init_env.py}@db:5432/deskapi_qeval
++      DESKAPI_TOKEN_MANAGER: ${DESKAPI_TOKEN_MANAGER:-}
++      DESKAPI_TOKEN_SUPPORT: ${DESKAPI_TOKEN_SUPPORT:-}
++      DESKAPI_TOKEN_ANALYST: ${DESKAPI_TOKEN_ANALYST:-}
++      REDIS_URL: redis://:${REDIS_PASSWORD:-}@redis:6379/0
++    depends_on:
++      db:
++        condition: service_healthy
++      redis:
++        condition: service_healthy
+     command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+     ports:
+       - "127.0.0.1:8010:8000"
+
+--- new file scripts/init_env.py
+"""Create .env with random local secrets. Never overwrites an existing value; adds missing keys."""
+
+import secrets
+from pathlib import Path
+
+KEYS = [
+    "POSTGRES_PASSWORD",
+    "REDIS_PASSWORD",
+    "POSTGRES_RO_PASSWORD",
+    "DESKAPI_TOKEN_MANAGER",
+    "DESKAPI_TOKEN_SUPPORT",
+    "DESKAPI_TOKEN_ANALYST",
+]
+path = Path(__file__).resolve().parent.parent / ".env"
+
+existing = path.read_text() if path.exists() else ""
+have = {line.split("=", 1)[0] for line in existing.splitlines() if "=" in line}
+missing = [key for key in KEYS if key not in have]
+if not missing:
+    print(".env already complete, nothing changed")
+else:
+    if existing and not existing.endswith("\n"):
+        existing += "\n"
+    path.write_text(existing + "".join(f"{key}={secrets.token_hex(24)}\n" for key in missing))
+    path.chmod(0o600)
+    print(f"{'updated' if have else 'created'} .env, added: {', '.join(missing)}")

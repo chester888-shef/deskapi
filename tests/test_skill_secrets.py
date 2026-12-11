@@ -142,3 +142,17 @@ def test_environment_references_are_not_secrets(tmp_path):
     bad = tmp_path / "bad.yaml"
     bad.write_text("DB_PASSWORD: hunter2hunter2\n")  # secrets: ok
     assert run(str(bad)).returncode == 1
+
+
+def test_saved_eval_diffs_skip_the_name_value_guess_but_keep_key_formats(tmp_path):
+    folder = tmp_path / "evals" / "results"
+    folder.mkdir(parents=True)
+    prose = folder / "a.diff"
+    prose.write_text("+  REDIS_PASSWORD: a1b2c3d4e5f6g7h8\n")  # secrets: ok
+    token = folder / "b.diff"
+    token.write_text(f"+{FAKE_GITHUB}\n")
+    elsewhere = tmp_path / "c.diff"
+    elsewhere.write_text("+  REDIS_PASSWORD: a1b2c3d4e5f6g7h8\n")  # secrets: ok
+    assert run(str(prose)).returncode == 0
+    assert run(str(token)).returncode == 1
+    assert run(str(elsewhere)).returncode == 1  # only evals/ gets the relaxed rule

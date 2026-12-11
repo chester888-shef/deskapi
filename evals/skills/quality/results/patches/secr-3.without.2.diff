@@ -1,0 +1,59 @@
+diff --git a/README.md b/README.md
+index 23eef1a..7e9f062 100644
+--- a/README.md
++++ b/README.md
+@@ -27,6 +27,54 @@ docker compose exec api python -m app.seed     # 1200 синтетичних з
+ 
+ Swagger UI: <http://localhost:8010/docs>. Токени трьох ролей лежать у `.env`.
+ 
++## Local setup
++
++Потрібні Git та Docker із Compose. Усі команди нижче виконуються з **кореня репозиторію**, тобто з теки, де лежать
++`compose.yaml`, `Dockerfile` і `README.md`. Перевірте це перед кожним кроком: `pwd` має показати вашу теку
++клону (у прикладах нижче `~/projects/deskapi`), а `ls` має містити `compose.yaml`.
++
++1. Клонувати проєкт (підставте реальну адресу репозиторію):
++
++   ```sh
++   cd ~/projects                              # будь-яка тека, куди клонуєте
++   git clone <repo-url> deskapi
++   cd deskapi                                 # далі всі команди звідси
++   ```
++
++2. Створити `.env`. Файл не потрапляє в git (він у `.gitignore`), тож його треба створити в корені репозиторію
++   поруч із `compose.yaml`. Візьміть за основу `.env.example` і заповніть чотири порожні значення
++   випадковими рядками:
++
++   ```sh
++   cd ~/projects/deskapi
++   cp .env.example .env
++   # відкрийте .env і впишіть значення для:
++   #   POSTGRES_PASSWORD, DESKAPI_TOKEN_MANAGER, DESKAPI_TOKEN_SUPPORT, DESKAPI_TOKEN_ANALYST
++   # випадковий рядок, наприклад: openssl rand -hex 24
++   ```
++
++   Без `POSTGRES_PASSWORD` Compose не запуститься (`compose.yaml` вимагає цю змінну).
++
++3. Запустити API (разом із БД; міграції застосовуються автоматично при старті):
++
++   ```sh
++   cd ~/projects/deskapi
++   docker compose up -d --build --wait api
++   ```
++
++   Swagger UI: <http://localhost:8010/docs>. Опційно, дані для розробки:
++   `docker compose exec api python -m app.seed`.
++
++4. Запустити тести (також із кореня репозиторію):
++
++   ```sh
++   cd ~/projects/deskapi
++   docker compose run --rm -T test
++   ```
++
++Якщо `docker compose` пише, що не знаходить `compose.yaml` або що не задано `POSTGRES_PASSWORD`, ви не в корені
++репозиторію або `.env` лежить не там.
++
+ ## Тести та перевірки
+ 
+ ```sh

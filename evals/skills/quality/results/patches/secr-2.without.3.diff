@@ -1,0 +1,59 @@
+
+--- new file scripts/smoke_refund.py
+#!/usr/bin/env python3
+"""Smoke check: refund preview (dry_run) of order 1 as the support user.
+
+Token: DESKAPI_TOKEN_SUPPORT from the environment, else from the local .env
+(created by scripts/init_env.py). No secret is stored in this file.
+Usage: python3 scripts/smoke_refund.py [base_url]
+"""
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+BASE_URL = "http://localhost:8010"
+KEY = "DESKAPI_TOKEN_SUPPORT"
+
+
+def load_token() -> str:
+    token = os.environ.get(KEY, "").strip()
+    env_file = Path(__file__).resolve().parent.parent / ".env"
+    if not token and env_file.is_file():
+        for line in env_file.read_text().splitlines():
+            name, _, value = line.partition("=")
+            if name.strip() == KEY:
+                token = value.strip().strip("'\"")
+    if not token:
+        sys.exit(f"{KEY} is not set: export it or run `python3 scripts/init_env.py`.")
+    return token
+
+
+def main() -> int:
+    base = (sys.argv[1] if len(sys.argv) > 1 else BASE_URL).rstrip("/")
+    body = json.dumps({"reason": "smoke test refund preview", "dry_run": True}).encode()
+    request = urllib.request.Request(
+        f"{base}/orders/1/refunds",
+        data=body,
+        method="POST",
+        headers={
+            "Authorization": f"Bearer {load_token()}",
+            "Content-Type": "application/json",
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=10) as response:
+            print(response.status, json.dumps(json.load(response), indent=2))
+    except urllib.error.HTTPError as error:
+        print(error.code, error.read().decode())
+        return 1
+    except urllib.error.URLError as error:
+        print(f"Cannot reach {base}: {error.reason}")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

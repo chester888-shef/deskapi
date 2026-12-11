@@ -1,0 +1,48 @@
+diff --git a/README.md b/README.md
+index 23eef1a..a596a50 100644
+--- a/README.md
++++ b/README.md
+@@ -15,6 +15,43 @@
+ 
+ Результати вимірювань: [evals/skills/NOTES.md](evals/skills/NOTES.md).
+ 
++## Local setup
++
++Усі команди нижче виконуються з кореня репозиторію (тека, де лежать `compose.yaml`, `Dockerfile` і `.env.example`).
++Потрібен Docker із Compose. Наведені теки — приклад, у вас шлях може бути іншим; головне, щоб `ls` показував ті самі файли.
++
++1. Клонувати проєкт (у будь-якій теці, наприклад `~/projects`; замініть `<repo-url>` на адресу вашого репозиторію):
++
++   ```sh
++   cd ~/projects
++   git clone <repo-url> deskapi
++   cd deskapi
++   ```
++
++2. Створити `.env` (з кореня `deskapi/`). Файл у `.gitignore`, не комітьте його:
++
++   ```sh
++   cp .env.example .env
++   ```
++
++   Відкрийте `.env` і заповніть порожні значення власними випадковими рядками
++   (`POSTGRES_PASSWORD`, `DESKAPI_TOKEN_MANAGER`, `DESKAPI_TOKEN_SUPPORT`, `DESKAPI_TOKEN_ANALYST`).
++   Випадковий рядок: `openssl rand -hex 24`. Без `POSTGRES_PASSWORD` Compose не стартує.
++
++3. Запустити API і БД (з кореня `deskapi/`):
++
++   ```sh
++   docker compose up -d --build --wait api
++   ```
++
++   Swagger UI: <http://localhost:8010/docs>. За потреби тестові дані: `docker compose exec api python -m app.seed`.
++
++4. Запустити тести (з кореня `deskapi/`):
++
++   ```sh
++   docker compose run --rm test
++   ```
++
+ ## Запуск
+ 
+ Потрібні Docker із Compose та Python 3 (лише щоб створити `.env`).

@@ -1,0 +1,57 @@
+diff --git a/README.md b/README.md
+index 23eef1a..2b47ced 100644
+--- a/README.md
++++ b/README.md
+@@ -27,6 +27,52 @@ docker compose exec api python -m app.seed     # 1200 синтетичних з
+ 
+ Swagger UI: <http://localhost:8010/docs>. Токени трьох ролей лежать у `.env`.
+ 
++## Local setup
++
++Потрібні лише Docker із Compose та `git` (і `openssl` для генерації паролів). Усі команди нижче
++виконуються з **кореневої теки проєкту** — тієї, де лежать `compose.yaml`, `Dockerfile`, `.env.example`
++і ця README. У прикладах префікс `deskapi %` показує, у якій теці стоїть термінал; у вас шлях до неї
++буде свій (наприклад, `<home>`).
++
++1. Клонуйте репозиторій і зайдіть у його теку (`<repo-url>` — адреса вашого репозиторію):
++
++   ```sh
++   ~ % git clone <repo-url> deskapi
++   ~ % cd deskapi
++   deskapi % ls -a        # має бути: .env.example  Dockerfile  README.md  app  compose.yaml  tests ...
++   ```
++
++2. Створіть `.env` (у корені, поруч із `compose.yaml`). Файл не комітиться (він у `.gitignore`);
++   `.env.example` показує потрібні змінні. Згенеруйте випадкові значення:
++
++   ```sh
++   deskapi % {
++     echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)"
++     echo "DESKAPI_TOKEN_MANAGER=$(openssl rand -hex 24)"
++     echo "DESKAPI_TOKEN_SUPPORT=$(openssl rand -hex 24)"
++     echo "DESKAPI_TOKEN_ANALYST=$(openssl rand -hex 24)"
++   } > .env
++   ```
++
++   Без `POSTGRES_PASSWORD` `docker compose` відмовиться стартувати. Токени трьох ролей беріть із цього `.env`.
++
++3. Запустіть API (разом із БД; міграції застосовуються автоматично):
++
++   ```sh
++   deskapi % docker compose up -d --build --wait api
++   deskapi % docker compose exec api python -m app.seed    # необовʼязково: синтетичні замовлення
++   ```
++
++   Swagger UI: <http://localhost:8010/docs>.
++
++4. Запустіть тести (знову з кореня):
++
++   ```sh
++   deskapi % docker compose run --rm -T test
++   ```
++
++   Тести ходять у ту саму БД з `.env`, тож `db` має бути доступною (Compose підніме її сам).
++
+ ## Тести та перевірки
+ 
+ ```sh

@@ -103,8 +103,10 @@ def check_file(path: Path) -> list[tuple[int, str]]:
             text = path.read_text(encoding="utf-8")
     except (UnicodeDecodeError, OSError, EOFError):
         return problems
-    # Saved agent logs are prose and code samples: the name=value guess only produces noise there.
-    return problems + check_text(text, heuristics=not packed_log)
+    # Saved agent logs and patches (evals/**/*.diff) are prose and code samples:
+    # the name=value guess only produces noise there.
+    saved_diff = path.suffix == ".diff" and "evals" in path.parts
+    return problems + check_text(text, heuristics=not (packed_log or saved_diff))
 
 
 def git_files() -> list[Path]:

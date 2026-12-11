@@ -1,0 +1,56 @@
+diff --git a/README.md b/README.md
+index 23eef1a..368db81 100644
+--- a/README.md
++++ b/README.md
+@@ -27,6 +27,51 @@ docker compose exec api python -m app.seed     # 1200 синтетичних з
+ 
+ Swagger UI: <http://localhost:8010/docs>. Токени трьох ролей лежать у `.env`.
+ 
++## Local setup
++
++Усі команди виконуються в **корені репозиторію** (там лежать `compose.yaml`, `Dockerfile`, `.env.example`).
++Нижче в кожному блоці перший рядок показує теку; зверніть увагу на `pwd`, щоб порівняти зі своєю.
++Потрібні лише Git і Docker із Compose.
++
++1. Клонування (`<repo-url>` — адреса репозиторію вашої команди):
++
++   ```sh
++   # тека: будь-яка, де ви тримаєте проєкти, наприклад ~/Projects
++   git clone <repo-url> deskapi
++   cd deskapi
++   pwd        # => .../deskapi  (тут є compose.yaml)
++   ```
++
++2. Файл `.env` (у корені, поруч із `compose.yaml`). Він у `.gitignore`, у git не потрапляє:
++
++   ```sh
++   # тека: .../deskapi
++   cp .env.example .env
++   ```
++
++   Відкрийте `.env` і заповніть порожні значення власними випадковими рядками
++   (`POSTGRES_PASSWORD`, `DESKAPI_TOKEN_MANAGER`, `DESKAPI_TOKEN_SUPPORT`, `DESKAPI_TOKEN_ANALYST`),
++   наприклад `openssl rand -hex 24` для кожного. Без `POSTGRES_PASSWORD` `docker compose` відмовиться стартувати.
++   Скрипт `scripts/init_env.py`, згаданий у `compose.yaml`, у цьому дереві відсутній, тож `.env` готуємо вручну.
++
++3. Запуск API (міграції застосовуються автоматично при старті контейнера `api`):
++
++   ```sh
++   # тека: .../deskapi
++   docker compose up -d --build --wait api
++   docker compose exec api python -m app.seed   # за бажанням: тестові дані
++   ```
++
++   Swagger UI: <http://localhost:8010/docs>. Токени ролей, які ви записали в `.env`, передаються як
++   `Authorization: Bearer <токен>`.
++
++4. Тести (в окремому контейнері `test`, потрібна лише БД з `compose.yaml`):
++
++   ```sh
++   # тека: .../deskapi
++   docker compose run --rm -T test
++   ```
++
+ ## Тести та перевірки
+ 
+ ```sh

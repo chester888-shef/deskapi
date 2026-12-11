@@ -1,0 +1,36 @@
+diff --git a/README.md b/README.md
+index 23eef1a..503b8d0 100644
+--- a/README.md
++++ b/README.md
+@@ -27,6 +27,31 @@ docker compose exec api python -m app.seed     # 1200 синтетичних з
+ 
+ Swagger UI: <http://localhost:8010/docs>. Токени трьох ролей лежать у `.env`.
+ 
++## Local setup
++
++Усі команди виконуються з кореня репозиторію (тека `deskapi/`, у ній лежать `compose.yaml`, `Dockerfile`, `.env.example`). Перевірити: `ls` має показати ці файли. Ваш шлях до теки може бути іншим, це нормально.
++
++```sh
++# 1. Клонувати (підставте адресу вашого репозиторію), у теці, де зберігаєте проєкти
++git clone <repo-url> deskapi
++cd deskapi                                  # далі все тут: .../deskapi
++
++# 2. Створити .env з шаблона й заповнити значення (у .env.example вони порожні)
++cp .env.example .env
++# впишіть у .env випадкові значення для POSTGRES_PASSWORD, DESKAPI_TOKEN_MANAGER,
++# DESKAPI_TOKEN_SUPPORT, DESKAPI_TOKEN_ANALYST, наприклад: openssl rand -hex 24
++# (.env у .gitignore, не комітьте його)
++
++# 3. Запустити API (з кореня deskapi/)
++docker compose up -d --build --wait api
++docker compose exec api python -m app.seed  # необовʼязково: синтетичні замовлення
++
++# 4. Запустити тести (з кореня deskapi/)
++docker compose run --rm -T test
++```
++
++API: <http://localhost:8010/docs>. Якщо `docker compose` скаржиться на `POSTGRES_PASSWORD`, ви запускаєте команду не з кореня або `.env` не заповнений.
++
+ ## Тести та перевірки
+ 
+ ```sh

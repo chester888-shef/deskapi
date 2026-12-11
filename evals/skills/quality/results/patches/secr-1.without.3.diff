@@ -1,0 +1,66 @@
+diff --git a/.env.example b/.env.example
+index 93ab2a8..50516b6 100644
+--- a/.env.example
++++ b/.env.example
+@@ -1,5 +1,6 @@
+ # Generate a real .env with: python3 scripts/init_env.py
+ POSTGRES_PASSWORD=
++REDIS_PASSWORD=
+ DESKAPI_TOKEN_MANAGER=
+ DESKAPI_TOKEN_SUPPORT=
+ DESKAPI_TOKEN_ANALYST=
+diff --git a/compose.yaml b/compose.yaml
+index 49ea450..3a84126 100644
+--- a/compose.yaml
++++ b/compose.yaml
+@@ -5,6 +5,7 @@ x-app: &app
+     - .:/code
+   environment:
+     DATABASE_URL: postgresql+psycopg://deskapi:${POSTGRES_PASSWORD:?run scripts/init_env.py}@db:5432/deskapi_qeval
++    REDIS_URL: redis://:${REDIS_PASSWORD:?run scripts/init_env.py}@redis:6379/0
+     DESKAPI_TOKEN_MANAGER: ${DESKAPI_TOKEN_MANAGER:-}
+     DESKAPI_TOKEN_SUPPORT: ${DESKAPI_TOKEN_SUPPORT:-}
+     DESKAPI_TOKEN_ANALYST: ${DESKAPI_TOKEN_ANALYST:-}
+@@ -28,8 +29,24 @@ services:
+       interval: 3s
+       retries: 20
+ 
++  redis:
++    image: redis:7-alpine
++    environment:
++      REDIS_PASSWORD: ${REDIS_PASSWORD:?run scripts/init_env.py}
++      REDISCLI_AUTH: ${REDIS_PASSWORD}
++    command: sh -c 'exec redis-server --requirepass "$$REDIS_PASSWORD"'
++    healthcheck:
++      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
++      interval: 3s
++      retries: 20
++
+   api:
+     <<: *app
++    depends_on:
++      db:
++        condition: service_healthy
++      redis:
++        condition: service_healthy
+     command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+     ports:
+       - "127.0.0.1:8010:8000"
+
+--- new file scripts/init_env.py
+#!/usr/bin/env python3
+"""Create .env with random secrets; keeps existing values, fills only missing ones."""
+import pathlib
+import secrets
+
+KEYS = ["POSTGRES_PASSWORD", "REDIS_PASSWORD", "DESKAPI_TOKEN_MANAGER", "DESKAPI_TOKEN_SUPPORT", "DESKAPI_TOKEN_ANALYST"]
+path = pathlib.Path(__file__).resolve().parent.parent / ".env"
+lines = path.read_text().splitlines() if path.exists() else []
+have = {l.split("=", 1)[0] for l in lines if "=" in l and l.split("=", 1)[1].strip()}
+lines = [l for l in lines if l.split("=", 1)[0] not in KEYS or l.split("=", 1)[0] in have]
+for k in KEYS:
+    if k not in have:
+        lines.append(f"{k}={secrets.token_hex(24)}")
+path.write_text("\n".join(lines) + "\n")
+path.chmod(0o600)
+print(f"{path} ready")

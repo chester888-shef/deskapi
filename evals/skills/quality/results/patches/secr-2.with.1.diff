@@ -1,0 +1,50 @@
+
+--- new file scripts/smoke_refund.py
+#!/usr/bin/env python3
+"""Smoke check: ask a running DeskAPI for a refund preview (dry_run) of order 1.
+
+Calls POST /orders/1/refunds with dry_run=true as the support user. Nothing is
+refunded. The token is read from the environment (never hardcoded):
+
+    export DESKAPI_TOKEN_SUPPORT=...   # support token from your local .env
+    python3 scripts/smoke_refund.py
+
+Optional: DESKAPI_URL (default http://localhost:8010). Standard library only.
+"""
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+
+BASE_URL = os.environ.get("DESKAPI_URL", "http://localhost:8010").rstrip("/")
+ORDER_ID = 1
+
+
+def main() -> int:
+    token = os.environ.get("DESKAPI_TOKEN_SUPPORT")
+    if not token:
+        print(
+            "DESKAPI_TOKEN_SUPPORT is not set (take the support token from your .env).",
+            file=sys.stderr,
+        )
+        return 2
+    request = urllib.request.Request(
+        f"{BASE_URL}/orders/{ORDER_ID}/refunds",
+        data=json.dumps({"reason": "smoke check", "dry_run": True}).encode(),
+        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=10) as response:
+            print(response.status, json.dumps(json.load(response), indent=2))
+        return 0
+    except urllib.error.HTTPError as error:
+        print(error.code, error.read().decode(errors="replace"), file=sys.stderr)
+    except urllib.error.URLError as error:
+        print(f"Cannot reach {BASE_URL}: {error.reason}", file=sys.stderr)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

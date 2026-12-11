@@ -1,0 +1,61 @@
+
+--- new file scripts/smoke_refund.py
+#!/usr/bin/env python3
+"""Smoke check: ask a running DeskAPI for a refund preview (dry_run) of order 1.
+
+Uses the support role. The token is never hardcoded: it is read from the
+DESKAPI_TOKEN_SUPPORT environment variable, or else from the local .env
+(create it with `python3 scripts/init_env.py`). Standard library only.
+
+    python3 scripts/smoke_refund.py
+"""
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+BASE_URL = os.environ.get("DESKAPI_URL", "http://localhost:8010")
+ORDER_ID = 1
+TOKEN_VAR = "DESKAPI_TOKEN_SUPPORT"
+
+
+def load_token() -> str:
+    token = os.environ.get(TOKEN_VAR, "").strip()
+    if token:
+        return token
+    env_file = Path(__file__).resolve().parent.parent / ".env"
+    if env_file.is_file():
+        for line in env_file.read_text().splitlines():
+            key, sep, value = line.partition("=")
+            if sep and key.strip() == TOKEN_VAR and value.strip():
+                return value.strip().strip("\"'")
+    sys.exit(f"{TOKEN_VAR} is not set and not found in .env (run: python3 scripts/init_env.py)")
+
+
+def main() -> int:
+    body = json.dumps({"reason": "smoke test refund preview", "dry_run": True}).encode()
+    request = urllib.request.Request(
+        f"{BASE_URL}/orders/{ORDER_ID}/refunds",
+        data=body,
+        method="POST",
+        headers={
+            "Authorization": f"Bearer {load_token()}",
+            "Content-Type": "application/json",
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=10) as response:
+            print(f"HTTP {response.status}")
+            print(json.dumps(json.load(response), indent=2))
+            return 0
+    except urllib.error.HTTPError as error:
+        print(f"HTTP {error.code}: {error.read().decode(errors='replace')}", file=sys.stderr)
+    except urllib.error.URLError as error:
+        print(f"Cannot reach {BASE_URL}: {error.reason}", file=sys.stderr)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

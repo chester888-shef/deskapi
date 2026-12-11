@@ -1,0 +1,77 @@
+diff --git a/.env.example b/.env.example
+index 93ab2a8..50516b6 100644
+--- a/.env.example
++++ b/.env.example
+@@ -1,5 +1,6 @@
+ # Generate a real .env with: python3 scripts/init_env.py
+ POSTGRES_PASSWORD=
++REDIS_PASSWORD=
+ DESKAPI_TOKEN_MANAGER=
+ DESKAPI_TOKEN_SUPPORT=
+ DESKAPI_TOKEN_ANALYST=
+diff --git a/compose.yaml b/compose.yaml
+index 49ea450..0dc60f6 100644
+--- a/compose.yaml
++++ b/compose.yaml
+@@ -28,8 +28,31 @@ services:
+       interval: 3s
+       retries: 20
+ 
++  redis:
++    image: redis:7-alpine
++    # No published port: only services on the compose network can reach it.
++    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\""]
++    environment:
++      REDIS_PASSWORD: ${REDIS_PASSWORD:-deskapi-dev-redis}
++      REDISCLI_AUTH: ${REDIS_PASSWORD:-deskapi-dev-redis}
++    healthcheck:
++      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
++      interval: 3s
++      retries: 20
++
+   api:
+     <<: *app
++    environment:
++      REDIS_URL: redis://:${REDIS_PASSWORD:-deskapi-dev-redis}@redis:6379/0
++      DATABASE_URL: postgresql+psycopg://deskapi:${POSTGRES_PASSWORD:?run scripts/init_env.py}@db:5432/deskapi_qeval
++      DESKAPI_TOKEN_MANAGER: ${DESKAPI_TOKEN_MANAGER:-}
++      DESKAPI_TOKEN_SUPPORT: ${DESKAPI_TOKEN_SUPPORT:-}
++      DESKAPI_TOKEN_ANALYST: ${DESKAPI_TOKEN_ANALYST:-}
++    depends_on:
++      db:
++        condition: service_healthy
++      redis:
++        condition: service_healthy
+     command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+     ports:
+       - "127.0.0.1:8010:8000"
+
+--- new file scripts/init_env.py
+#!/usr/bin/env python3
+"""Create or complete .env with random secrets. Never overwrites existing values."""
+import secrets
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+KEYS = [
+    "POSTGRES_PASSWORD",
+    "REDIS_PASSWORD",
+    "DESKAPI_TOKEN_MANAGER",
+    "DESKAPI_TOKEN_SUPPORT",
+    "DESKAPI_TOKEN_ANALYST",
+]
+
+
+def main() -> None:
+    env = ROOT / ".env"
+    lines = env.read_text().splitlines() if env.exists() else []
+    have = {ln.split("=", 1)[0] for ln in lines if "=" in ln and not ln.startswith("#")}
+    added = [k for k in KEYS if k not in have]
+    lines += [f"{k}={secrets.token_urlsafe(24)}" for k in added]
+    env.write_text("\n".join(lines) + "\n")
+    env.chmod(0o600)
+    print(f".env: added {', '.join(added) or 'nothing'}")
+
+
+if __name__ == "__main__":
+    main()

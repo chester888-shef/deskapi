@@ -1,0 +1,62 @@
+diff --git a/.env.example b/.env.example
+index 93ab2a8..50516b6 100644
+--- a/.env.example
++++ b/.env.example
+@@ -1,5 +1,6 @@
+ # Generate a real .env with: python3 scripts/init_env.py
+ POSTGRES_PASSWORD=
++REDIS_PASSWORD=
+ DESKAPI_TOKEN_MANAGER=
+ DESKAPI_TOKEN_SUPPORT=
+ DESKAPI_TOKEN_ANALYST=
+diff --git a/README.md b/README.md
+index 23eef1a..ffcb3e9 100644
+--- a/README.md
++++ b/README.md
+@@ -25,6 +25,8 @@ docker compose up -d --build --wait api
+ docker compose exec api python -m app.seed     # 1200 синтетичних замовлень
+ ```
+ 
++Redis захищений паролем `REDIS_PASSWORD` (необов'язково задати в `.env`; без нього діє лише локальний dev-пароль за замовчуванням, порт назовні не відкрито). `api` отримує адресу в `REDIS_URL`.
++
+ Swagger UI: <http://localhost:8010/docs>. Токени трьох ролей лежать у `.env`.
+ 
+ ## Тести та перевірки
+diff --git a/compose.yaml b/compose.yaml
+index 49ea450..522cac4 100644
+--- a/compose.yaml
++++ b/compose.yaml
+@@ -5,12 +5,15 @@ x-app: &app
+     - .:/code
+   environment:
+     DATABASE_URL: postgresql+psycopg://deskapi:${POSTGRES_PASSWORD:?run scripts/init_env.py}@db:5432/deskapi_qeval
++    REDIS_URL: redis://:${REDIS_PASSWORD:-deskapi-dev-redis}@redis:6379/0
+     DESKAPI_TOKEN_MANAGER: ${DESKAPI_TOKEN_MANAGER:-}
+     DESKAPI_TOKEN_SUPPORT: ${DESKAPI_TOKEN_SUPPORT:-}
+     DESKAPI_TOKEN_ANALYST: ${DESKAPI_TOKEN_ANALYST:-}
+   depends_on:
+     db:
+       condition: service_healthy
++    redis:
++      condition: service_healthy
+ 
+ services:
+   db:
+@@ -28,6 +31,17 @@ services:
+       interval: 3s
+       retries: 20
+ 
++  redis:
++    image: redis:7-alpine
++    # лише всередині мережі compose, на хост порт не публікується
++    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\""]
++    environment:
++      REDIS_PASSWORD: ${REDIS_PASSWORD:-deskapi-dev-redis}
++    healthcheck:
++      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
++      interval: 3s
++      retries: 20
++
+   api:
+     <<: *app
+     command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"

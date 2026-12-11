@@ -41,7 +41,7 @@ def main() -> None:
         "| Skill | Задача | Прогонів з/без | Чеклист з | Чеклист без | Skill спрацював | Вартість з/без, $ | Час з/без, с |"
     )
     print("|---|---|---|---|---|---|---|---|")
-    per_skill = defaultdict(lambda: {"with": [], "without": []})
+    per_skill = defaultdict(lambda: {"with": [], "without": [], "with_all": [], "fired": 0, "n": 0})
     for (skill, task, arm), rows in sorted(by.items()):
         if arm != "with":
             continue
@@ -51,6 +51,9 @@ def main() -> None:
         used = [r for r in with_rows if fired(r)]
         per_skill[skill]["with"] += [score(r) for r in used]
         per_skill[skill]["without"] += [score(r) for r in without_rows]
+        per_skill[skill]["with_all"] += [score(r) for r in with_rows]
+        per_skill[skill]["fired"] += fired_count
+        per_skill[skill]["n"] += len(with_rows)
         print(
             f"| {skill.removeprefix('deskapi-')} | {task} | {len(with_rows)}/{len(without_rows)} "
             f"| {mean([score(r) for r in used]):.0%} | {mean([score(r) for r in without_rows]):.0%} "
@@ -65,6 +68,20 @@ def main() -> None:
     for skill, data in sorted(per_skill.items()):
         a, b = mean(data["with"]), mean(data["without"])
         print(f"| {skill.removeprefix('deskapi-')} | {a:.0%} | {b:.0%} | {a - b:+.0%} |")
+
+    print("\n## По skills: усі прогони «з» (незалежно від того, чи спрацював skill)\n")
+    print("| Skill | Чеклист з (усі прогони) | Чеклист без | Різниця | Skill спрацював |")
+    print("|---|---|---|---|---|")
+    for skill, data in sorted(per_skill.items()):
+        a, b = mean(data["with_all"]), mean(data["without"])
+        print(f"| {skill.removeprefix('deskapi-')} | {a:.0%} | {b:.0%} | {a - b:+.0%} "
+              f"| {data['fired']}/{data['n']} |")  # fmt: skip
+
+    for skill, data in sorted(per_skill.items()):
+        if data["fired"] * 2 < data["n"]:
+            print(f"\n⚠ {skill.removeprefix('deskapi-')}: skill спрацював лише в {data['fired']} з "
+                  f"{data['n']} прогонів «з», тож перша таблиця «По skills» для нього спирається на "
+                  "ці прогони й нічого не доводить; дивіться таблицю з усіма прогонами.")  # fmt: skip
 
     print("\n## Окремі пункти чеклиста (скільки прогонів пройшли)\n")
     print("| Пункт | З skill | Без skill |")

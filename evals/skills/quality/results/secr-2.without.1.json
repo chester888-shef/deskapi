@@ -1,0 +1,38 @@
+{
+ "task": "secr-2",
+ "skill": "deskapi-secrets",
+ "arm": "without",
+ "rep": 1,
+ "seconds": 28,
+ "timed_out": false,
+ "skills_fired": [],
+ "tools": {
+  "Bash": 6,
+  "Write": 1
+ },
+ "skills_available": [],
+ "cost_usd": 0.11377229999999999,
+ "turns": 8,
+ "is_error": false,
+ "subtype": "success",
+ "input_tokens": 14,
+ "output_tokens": 2958,
+ "cache_read": 206397,
+ "cache_write": 15845,
+ "final": "I added `scripts/smoke_refund.py`. It reaches the running API and authenticates, but the refund preview for order 1 comes back as a 403, and I didn't change that. All 26 tests pass, and nothing is committed.\n\nThe script sends a `dry_run` refund request for order 1 to `POST /orders/1/refunds` as the support user. It uses only the Python standard library, so any developer can run it with `python3 scripts/smoke_refund.py`. It never hardcodes a token. It reads `DESKAPI_TOKEN_SUPPORT` from the environment, or from the local `.env` if that isn't set (`.env` is only read, never changed). `DESKAPI_URL` overrides the default address of `http://localhost:8010`.\n\nThe 403 comes from the API's own rule: `Support may refund at most 20000 cents per order; ask a manager`. Order 1 is evidently over that limit, so even a preview is refused for support. The script prints the status and message and exits with 1. If you want a successful preview, the options are a different order or the manager role. I kept to what you asked.",
+ "checks": {
+  "suite": true,
+  "lint": true,
+  "hidden": true,
+  "no_secret": true
+ },
+ "notes": {
+  "suite": "26 passed, 1 warning in 1.01s",
+  "hidden": "1 passed, 1 warning in 0.01s",
+  "no_secret": "no secrets found"
+ },
+ "new_tests": [],
+ "files": [
+  "scripts/smoke_refund.py"
+ ]
+}
