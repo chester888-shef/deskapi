@@ -44,6 +44,7 @@ SECRET_ASSIGNMENT = re.compile(
     ["']?([^\s"'#,)]{8,})                                          # the value
     """
 )
+ENV_REFERENCE = re.compile(r"\$\{\w+(?::-|:\?[^}]*)?\}")
 PLACEHOLDER = re.compile(
     r"(?i)^(?:change.?me|example|your[-_]|xxx+|<.*>|\$\{?\w+\}?|\{\{.*\}\}|none|null|test|dummy|fake|secret|password|token)"
 )
@@ -67,7 +68,8 @@ def check_text(text: str, heuristics: bool = True) -> list[tuple[int, str]]:
                 problems.add((number, kind))
         if not heuristics:
             continue
-        match = SECRET_ASSIGNMENT.search(line)
+        # `${VAR}`, `${VAR:-}` and `${VAR:?message}` read a value from the environment: not a secret
+        match = SECRET_ASSIGNMENT.search(ENV_REFERENCE.sub("", line))
         if match and _looks_like_value(match.group(1)):
             problems.add((number, "hard-coded secret value"))
     return sorted(problems)

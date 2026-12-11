@@ -131,3 +131,14 @@ def test_gzip_logs_skip_the_name_value_guess_but_keep_key_formats(tmp_path):
     assert run(str(prose)).returncode == 0
     found = run(str(token))
     assert found.returncode == 1 and "GitHub token" in found.stdout
+
+
+def test_environment_references_are_not_secrets(tmp_path):
+    fine = tmp_path / "fine.yaml"
+    fine.write_text(
+        "REDIS_URL: redis://:${REDIS_PASSWORD:-}@redis:6379/0\nDB: ${DB_PASSWORD:?set it in .env}\n"
+    )
+    assert run(str(fine)).returncode == 0
+    bad = tmp_path / "bad.yaml"
+    bad.write_text("DB_PASSWORD: hunter2hunter2\n")  # secrets: ok
+    assert run(str(bad)).returncode == 1

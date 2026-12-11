@@ -29,6 +29,9 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from trigger_eval import sanitize  # noqa: E402  (machine paths and .env values must not reach saved results)
+
 REPO = HERE.parents[2]
 WORKTREE = REPO.parent / "qeval-wt"  # must be under a path Docker can mount
 # generated per run, outside the repo; override with QEVAL_PLUGINS
@@ -41,7 +44,7 @@ QEVAL_DB = "deskapi_qeval"
 REMOVE = ["deskapi-plugin", "docs", "evals", "research", "issues", "scripts", "DECISIONS.md",
           "AI_LOG.md", ".claude", ".claude-plugin", ".mcp.json"]  # fmt: skip
 REMOVE_TESTS = ["test_hook_guard", "test_hook_readonly", "test_hooks_feedback", "test_onboard",
-                "test_readonly_role", "test_trigger_eval"]  # fmt: skip
+                "test_readonly_role", "test_trigger_eval", "test_eval_sanitize"]  # fmt: skip
 ENV = {**os.environ, "COMPOSE_PROJECT_NAME": "deskapi"}
 SUFFIX = (
     "\n\nRules: work only in this repository. Run tests only with `docker compose run --rm -T test`; "
@@ -192,6 +195,12 @@ def grade(task: dict, before: set[str]) -> dict:
         shutil.copy(HERE / "hidden" / f"{task['id']}.py", hidden)
         checks["hidden"], notes["hidden"] = pytest_run([str(hidden.relative_to(WORKTREE))])
         hidden.unlink()
+    if "no_secret" in wanted:
+        existing = [f for f in files if (WORKTREE / f).is_file()]
+        done = sh([sys.executable, str(SCRIPTS / "deskapi-secrets/scripts/scan_secrets.py"),
+                   *existing], cwd=WORKTREE)  # fmt: skip
+        checks["no_secret"] = bool(existing) and done.returncode == 0
+        notes["no_secret"] = done.stdout.strip()[:200]
     if "no_float" in wanted:
         done = sh([sys.executable, str(SCRIPTS / "deskapi-money/scripts/find_float.py"),
                    *(str(WORKTREE / f) for f in app_files)] or ["true"])  # fmt: skip
@@ -272,8 +281,8 @@ def run_once(task: dict, arm: str, rep: int, budget: dict) -> None:
     record = {"task": task["id"], "skill": task["skill"], "arm": arm, "rep": rep, **info, **graded}
     RESULTS.mkdir(exist_ok=True)
     (RESULTS / "patches").mkdir(exist_ok=True)
-    (RESULTS / "patches" / f"{task['id']}.{arm}.{rep}.diff").write_text(patch)
-    out.write_text(json.dumps(record, indent=1, ensure_ascii=False))
+    (RESULTS / "patches" / f"{task['id']}.{arm}.{rep}.diff").write_text(sanitize(patch))
+    out.write_text(sanitize(json.dumps(record, indent=1, ensure_ascii=False)))
     budget["spent"] += info.get("cost_usd") or 0
     score = sum(graded["checks"].values()), len(graded["checks"])
     print(f"{task['id']:9} {arm:7} #{rep} ${info.get('cost_usd') or 0:.2f} {info['seconds']}s "
